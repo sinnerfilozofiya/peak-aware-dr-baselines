@@ -1,0 +1,27 @@
+{
+  "run_id": "20261128T201805Z-ten-day-smoke",
+  "building_id": "Bear_assembly_Angel",
+  "target_date": "2016-01-15",
+  "window": "00:00-24:00 full-day mechanics smoke test",
+  "candidate_rule": "mean of ten prior complete weekdays",
+  "candidate_dates": [
+    "2016-01-01",
+    "2016-01-04",
+    "2016-01-05",
+    "2016-01-06",
+    "2016-01-07",
+    "2016-01-08",
+    "2016-01-11",
+    "2016-01-12",
+    "2016-01-13",
+    "2016-01-14"
+  ],
+  "holiday_rule": "holidays retained; protocol choice remains open",
+  "morning_adjustment": "none",
+  "event_selection": "none; target selected by order and completeness",
+  "actual_mean_kwh": 461.95208333333335,
+  "baseline_mean_kwh": 522.3721745833333,
+  "nmbe_percent": -13.079298357964614,
+  "cv_rmse_percent": 17.99463583748396,
+  "mae_kwh": 66.29259125
+}

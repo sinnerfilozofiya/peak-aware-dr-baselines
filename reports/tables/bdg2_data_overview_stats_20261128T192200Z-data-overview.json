@@ -1,0 +1,66 @@
+{
+  "dataset": "Building Data Genome Project 2 v1.0",
+  "load_unit": "hourly kWh",
+  "timestamp_start": "2016-01-01T00:00:00",
+  "timestamp_end": "2017-12-31T23:00:00",
+  "electricity_timestamps": 17544,
+  "electricity_buildings": 1578,
+  "metadata_buildings": 1636,
+  "electricity_sites": 19,
+  "weather_sites": 19,
+  "electricity_missing_percent": 5.433,
+  "electricity_2016_missing_percent": 6.19,
+  "weather_missing_percent": 24.642,
+  "buildings_with_any_2016_load": 1543,
+  "buildings_with_90pct_2016_coverage": 1339,
+  "selected_buildings": {
+    "highest_absolute_summer_peak": {
+      "building_id": "Hog_education_Janell",
+      "site_id": "Hog",
+      "primary_use": "Education",
+      "summer_q99_kwh": 6957.16,
+      "summer_peak_ratio": 2.391,
+      "summer_max_timestamp": "2016-08-11T10:00:00"
+    },
+    "sharpest_relative_summer_peak": {
+      "building_id": "Hog_office_Lavon",
+      "site_id": "Hog",
+      "primary_use": "Office",
+      "summer_q99_kwh": 1578.497,
+      "summer_peak_ratio": 73.057,
+      "summer_max_timestamp": "2016-08-01T21:00:00"
+    }
+  },
+  "daily_peak_q95_kwh": {
+    "median_across_buildings": 120.825,
+    "p90_across_buildings": 562.287
+  },
+  "top_sites_by_median_peak_ratio": [
+    {
+      "site_id": "Lamb",
+      "median_building_peak_ratio": 4.265
+    },
+    {
+      "site_id": "Wolf",
+      "median_building_peak_ratio": 2.439
+    },
+    {
+      "site_id": "Rat",
+      "median_building_peak_ratio": 2.111
+    },
+    {
+      "site_id": "Panther",
+      "median_building_peak_ratio": 1.972
+    },
+    {
+      "site_id": "Crow",
+      "median_building_peak_ratio": 1.828
+    }
+  ],
+  "sample_directory": {
+    "intentional_fixture": true,
+    "contents": [
+      ".gitkeep"
+    ]
+  }
+}

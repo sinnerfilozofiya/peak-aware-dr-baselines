@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project datasets (keep only deterministic samples under version control)
+data/raw/
+data/interim/
+data/processed/
+
+# Local experiment tracking
+mlruns/
+mlartifacts/
+mlflow.db
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
