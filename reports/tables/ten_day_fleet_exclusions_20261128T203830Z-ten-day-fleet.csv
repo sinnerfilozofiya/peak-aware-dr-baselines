@@ -1,0 +1,49 @@
+building_id,reason_code,detail
+Bobcat_education_Barbra,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Bobcat_education_Seth,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Bobcat_warehouse_Charlie,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Cockatoo_education_Latrice,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Eagle_assembly_Noel,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Eagle_lodging_Garland,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Eagle_office_Joette,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Eagle_office_Michele,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Fox_education_Maureen,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Gator_assembly_Elliot,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_assembly_Annemarie,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_assembly_Arlie,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_assembly_Edward,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_assembly_Marilynn,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_assembly_Una,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_education_Darryl,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_office_Bryan,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_office_Judith,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Hog_parking_Joan,ZERO_ACTUAL_DENOMINATOR,All evaluable target-hour actual load sums to zero.
+Peacock_assembly_Mamie,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Bianca,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Karl,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Lucie,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Weldon,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_office_Glenn,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_office_Jonathon,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_office_Naomi,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_public_Linda,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Rat_public_Ulysses,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Allison,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Andres,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Bette,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Christoper,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Douglas,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Esteban,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Fabian,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Ike,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Isaiah,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Jan,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Jerold,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Noelia,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Raquel,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Reyna,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Rocco,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Rudy,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Tom,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Valeria,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Wendy,INSUFFICIENT_COMPLETE_WEEKDAYS,only 0 evaluable target days are available after requiring 10 complete prior weekdays

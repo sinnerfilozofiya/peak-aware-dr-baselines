@@ -1,0 +1,19 @@
+ M experiments/INDEX.md
+ M scripts/run_ten_day_baseline.py
+ M src/peak_aware_dr_baselines/baselines/day_matching.py
+ M tests/test_day_matching.py
+?? docs/peak-aware-options.md
+?? experiments/runs/20261128T203830Z-ten-day-fleet/
+?? experiments/runs/20261128T205020Z-peak-ridge/
+?? reports/figures/ten_day_fleet_diagnostics_20261128T203830Z-ten-day-fleet.png
+?? reports/tables/ten_day_fleet_buildings_20261128T203830Z-ten-day-fleet.csv
+?? reports/tables/ten_day_fleet_candidates_20261128T203830Z-ten-day-fleet.csv.gz
+?? reports/tables/ten_day_fleet_exclusions_20261128T203830Z-ten-day-fleet.csv
+?? reports/tables/ten_day_fleet_seasons_20261128T203830Z-ten-day-fleet.csv
+?? reports/tables/ten_day_fleet_summary_20261128T203830Z-ten-day-fleet.json
+?? reports/tables/ten_day_fleet_type_seasons_20261128T203830Z-ten-day-fleet.csv
+?? reports/tables/ten_day_fleet_types_20261128T203830Z-ten-day-fleet.csv
+?? reports/tables/ten_day_fleet_worst_by_type_season_20261128T203830Z-ten-day-fleet.csv
+?? scripts/run_peak_aware_ridge.py
+?? src/peak_aware_dr_baselines/models/peak_weighted_ridge.py
+?? tests/test_peak_weighted_ridge.py

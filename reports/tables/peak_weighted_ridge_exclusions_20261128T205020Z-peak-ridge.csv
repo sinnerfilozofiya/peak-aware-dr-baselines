@@ -1,0 +1,290 @@
+building_id,reason_code,detail
+Bear_assembly_Angel,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bear_assembly_Danial,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_assembly_Harry,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bear_education_Arnold,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_education_Benjamin,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bear_education_Carlo,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bear_education_Darrell,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_education_Irene,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_education_Lewis,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_education_Lila,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_education_Liliana,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bear_education_Owen,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_lodging_Esperanza,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_parking_Bridget,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bear_parking_Bruce,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_public_Arlean,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_public_Lowell,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bear_public_Rayna,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bobcat_education_Angela,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bobcat_education_Barbra,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Bobcat_education_Emile,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bobcat_education_Monte,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bobcat_education_Rodrick,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bobcat_education_Seth,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Bobcat_office_Nikita,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bobcat_other_Howard,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bobcat_public_Angie,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bobcat_science_Tammy,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Bobcat_warehouse_Charlie,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Bull_assembly_Daryl,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bull_assembly_Gigi,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Bull_education_Annette,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Bull_education_Delia,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bull_education_Geneva,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Bull_education_Matilda,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Bull_office_Chantel,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Cockatoo_assembly_Britt,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Cockatoo_assembly_Ed,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Cockatoo_assembly_Mimi,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Cockatoo_assembly_Ralph,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Cockatoo_education_Amira,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Cockatoo_education_Clifton,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Cockatoo_education_Jack,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Cockatoo_education_Latrice,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Cockatoo_education_Victoria,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Cockatoo_office_Gail,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Crow_education_Kate,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Crow_education_Marlin,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_assembly_Candice,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_assembly_Estelle,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_assembly_Latrina,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_assembly_Noel,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_education_April,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_education_Brianne,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_education_Brooke,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Cassie,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_education_Edith,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Maragret,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Norah,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Peter,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Petra,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Raul,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Roman,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Shanna,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Shante,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Teresa,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_education_Wesley,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_food_Jennifer,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_health_Amy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_health_Athena,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_health_Jodi,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_health_Reba,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_health_Reuben,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_health_Trisha,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_lodging_Casey,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_lodging_Dawn,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_lodging_Garland,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Eagle_lodging_Stephanie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_lodging_Terri,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_lodging_Tressa,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Bridgett,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Chantelle,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Damian,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Demetra,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Elia,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Elias,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Elvis,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Francis,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Freida,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Isidro,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Jackie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Jeff,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Eagle_office_Joette,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Eagle_office_Katheleen,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_office_Lane,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Lillian,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Eagle_office_Michele,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Eagle_office_Patrice,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Ryan,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_office_Sonya,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_public_Alvin,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_public_Missy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_public_Pearle,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Eagle_public_Preston,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_assembly_Carlos,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_assembly_Jerrod,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_education_Claude,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_education_Gayla,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Fox_education_Maris,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Fox_education_Maureen,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Fox_education_Shaun,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Fox_office_Brandy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_office_Karima,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_office_Margarita,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Fox_office_Molly,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_parking_Tommie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_retail_Manie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Fox_utility_Marian,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Fox_warehouse_Lorretta,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_assembly_Alexa,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Bailey,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Daisy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_assembly_Elliot,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Hue,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Lelia,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Lera,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Lucia,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Milton,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_assembly_Roy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_assembly_Stacy,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_office_Betty,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_office_Julie,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_office_Merle,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_other_Minda,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Gator_other_Refugio,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_other_Russel,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_public_Lona,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_public_Philip,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_public_Ross,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_public_Tiffany,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Gator_warehouse_Stacie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_assembly_Annemarie,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_assembly_Arlie,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_assembly_Edward,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_assembly_Maribel,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_assembly_Marilynn,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_assembly_Una,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_education_Caridad,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_education_Darryl,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_education_Janell,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_education_Odell,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Alexis,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Almeda,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Betsy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Bryan,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_office_Carri,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Catharine,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Concetta,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_office_Cordelia,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Corey,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Cornell,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Elke,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Garrett,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Joey,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Judith,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_office_Lavon,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Lizzie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Mari,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Marlena,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Marlene,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Nia,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Patrick,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Randi,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Shawna,MODEL_EVALUATION_UNAVAILABLE,training data must not be empty
+Hog_office_Shawnna,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Sherrie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Simon,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Sonny,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Sung,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_office_Vera,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_parking_Joan,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_public_Kevin,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Hog_services_Joe,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Lamb_assembly_Bertie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Lamb_assembly_Delilah,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Lamb_assembly_Ethel,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Lamb_assembly_Rosa,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Lamb_assembly_Steven,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Lamb_assembly_Zita,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Lamb_education_Dwayne,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Lamb_education_Kayla,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Lamb_education_Lawrence,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Lamb_education_Nichol,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Lamb_education_Renae,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Lamb_education_Traci,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Lamb_industrial_Enrique,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Lamb_lodging_Harley,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Lamb_office_Joanna,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Lamb_office_Peggy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Moose_education_Diane,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Mouse_health_Buddy,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Panther_education_Quintin,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Panther_office_Christin,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Panther_office_Otto,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Panther_retail_Kristina,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Peacock_assembly_Mamie,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Bianca,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Karl,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Lucie,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_education_Weldon,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_office_Glenn,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_office_Jonathon,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_office_Naomi,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Peacock_public_Linda,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Rat_assembly_Donny,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Dovie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Erwin,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Jannie,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Rat_assembly_Jennie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Kristine,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Lillie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Michel,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Myrna,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Rat_assembly_Pam,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Pauline,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_assembly_Rolland,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Rat_assembly_Silvia,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_education_Abigail,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-09-01 to 2017-01-01
+Rat_education_Alonzo,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-09-01 to 2017-01-01
+Rat_education_Angelica,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_education_Chance,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Rat_education_Conrad,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_education_Edmund,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Rat_education_Jeanne,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Rat_education_Kristie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_education_Mac,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Rat_education_Moises,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-09-01 to 2017-01-01
+Rat_education_Romana,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Rat_education_Veronica,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Rat_education_Willy,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Rat_education_Zina,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_health_Ann,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Rat_health_Gaye,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_lodging_Lorenzo,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_lodging_Lucille,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_lodging_Ted,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_office_Annis,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Alexander,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days
+Rat_public_Angle,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-07-01 to 2016-09-01
+Rat_public_Carole,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Corinne,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Courtney,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Laura,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Michelle,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Neil,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Percy,MODEL_EVALUATION_UNAVAILABLE,no complete target days in 2016-09-01 to 2017-01-01
+Rat_public_Stacey,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Tammara,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Rat_public_Ulysses,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Rat_retail_Jeffrey,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Robin_office_Erma,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Swan_unknown_Allison,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Andres,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Bette,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Christoper,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Douglas,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Esteban,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Fabian,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Ike,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Isaiah,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Jan,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Jerold,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Noelia,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Raquel,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Reyna,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Rocco,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Rudy,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Tom,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Valeria,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Swan_unknown_Wendy,MODEL_EVALUATION_UNAVAILABLE,only 0 evaluable target days are available after requiring 10 complete prior weekdays
+Wolf_assembly_Elaine,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Wolf_education_Anisa,MODEL_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Wolf_education_Cheryl,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Wolf_education_Josefa,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Wolf_education_Miguel,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Wolf_office_Bobbie,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Wolf_office_Nadia,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Wolf_office_Rochelle,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete validation days
+Wolf_retail_Toshia,MODEL_EVALUATION_UNAVAILABLE,fewer than ten complete evaluation days

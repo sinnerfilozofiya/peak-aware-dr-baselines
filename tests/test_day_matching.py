@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from peak_aware_dr_baselines.baselines.day_matching import (
+    ten_prior_weekday_full_days,
     ten_prior_weekday_mean,
 )
 
@@ -79,3 +80,39 @@ def test_rejects_insufficient_history_and_duplicate_timestamps() -> None:
     duplicate = pd.concat([load, load.iloc[[0]]])
     with pytest.raises(ValueError, match="unique"):
         ten_prior_weekday_mean(duplicate, target_index)
+
+
+def test_full_day_batch_matches_single_day_predictions() -> None:
+    load = _hourly_business_days("2016-01-04", periods=15)
+
+    batch = ten_prior_weekday_full_days(load)
+
+    assert len(batch.target_dates) == 5
+    for row, target_day in enumerate(batch.target_dates):
+        target_index = pd.date_range(target_day, periods=24, freq="h")
+        single = ten_prior_weekday_mean(load, target_index)
+        np.testing.assert_allclose(batch.values[row], single.values)
+        assert batch.candidate_dates[row] == single.candidate_dates
+
+
+def test_full_day_batch_skips_incomplete_weekdays() -> None:
+    load = _hourly_business_days("2016-01-01", periods=13)
+    incomplete_day = pd.Timestamp("2016-01-14")
+    load.loc[incomplete_day + pd.Timedelta(hours=8)] = np.nan
+
+    batch = ten_prior_weekday_full_days(load)
+
+    assert incomplete_day not in batch.target_dates
+    assert all(
+        incomplete_day not in candidate_dates
+        for candidate_dates in batch.candidate_dates
+    )
+
+
+def test_full_day_batch_requires_complete_hourly_source_days() -> None:
+    load = _hourly_business_days("2016-01-04", periods=11)
+    shifted = load.copy()
+    shifted.index = shifted.index + pd.Timedelta(minutes=30)
+
+    with pytest.raises(ValueError, match="exactly 24 hourly"):
+        ten_prior_weekday_full_days(shifted)

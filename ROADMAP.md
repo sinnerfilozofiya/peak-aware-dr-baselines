@@ -3,7 +3,8 @@
 The research question is whether peak-aware models reduce baseline
 underprediction on high-load demand-response days without using information
 unavailable when the prediction is made. The comparison must preserve ordinary
-day accuracy and keep 2017 untouched until every modeling choice is frozen.
+day accuracy and keep 2017 performance outcomes unevaluated until every
+modeling choice is frozen.
 
 This roadmap separates implementation work from research decisions. Items
 marked **choose** list viable options; they are not silently resolved by code.
@@ -16,15 +17,25 @@ marked **choose** list viable options; they are not silently resolved by code.
 - [x] Audit the 2016 data and create a human-readable data guide.
 - [x] Implement and test NMBE, CV(RMSE), and MAE.
 - [x] Implement the unadjusted ten-prior-weekday baseline.
+- [x] Run the ten-prior-weekday baseline across all 2016 electricity buildings.
+- [x] Fit and compare the first 2016-only peak-aware candidate: weighted Ridge.
 - [ ] Freeze the evaluation protocol.
-- [ ] Fit or compare peak-aware models.
-- [ ] Touch 2017 result data.
+- [ ] Fit and compare nonlinear and quantile peak-aware models.
+- [ ] Run the first and only frozen 2017 performance evaluation.
+
+**2017 holdout status:** No 2017 model, baseline-error, or comparative
+performance metric has been computed. The initial descriptive data audit did
+read 2017 timestamps and aggregate data-quality counts; this access is recorded
+in its immutable run record.
 
 ## Stage 1 — Data contract and eligibility
 
 - [ ] Audit timestamps, duplicate hours, site timezones, and daylight-saving
   transitions without deriving 2017 performance results.
-- [ ] Produce a machine-readable building exclusion table with reason codes.
+- [x] Produce exploratory machine-readable exclusion tables with reason codes
+  for the fleet baseline and Ridge runs.
+- [ ] Freeze final eligibility thresholds and produce the canonical exclusion
+  table.
 - [ ] Create a small deterministic 2016 fixture for tests.
 - [ ] Confirm that every electricity column maps to exactly one metadata row and
   one site timezone.
@@ -44,6 +55,8 @@ marked **choose** list viable options; they are not silently resolved by code.
 - [x] Test strict temporal ordering, weekday filtering, missing candidates,
   duplicate timestamps, and event-day perturbation.
 - [x] Run one deterministic, outcome-independent 2016 smoke case.
+- [x] Run the unadjusted baseline fleet-wide in 2016, with exact candidate-date
+  manifests and building/season/type diagnostics.
 - [ ] Add the published morning adjustment only after its exact formula, hours,
   and clipping limits are cited.
 - [ ] Reproduce weather matching and TOWT after the day-matching floor is stable.
@@ -79,13 +92,17 @@ marked **choose** list viable options; they are not silently resolved by code.
 
 ## Stage 4 — Peak-aware models
 
-- [ ] Build one shared, prediction-time-safe feature table.
+- [x] Build a tested prediction-time-safe calendar and lag-load feature table.
+- [x] Fit per-building weighted Ridge as a transparent first candidate.
+- [x] Complete one train/validation/evaluation split entirely within 2016.
 - [ ] Fit mean histogram gradient boosting as the learned reference.
 - [ ] Fit quantile boosting with pinball loss.
 - [ ] Fit a peak-weighted mean model comparable to GBMTe50.
-- [ ] Add Ridge and a small MLP only if they answer the loss-versus-architecture
-  question.
-- [ ] Tune with blocked 2016 folds only.
+- [ ] Add a small MLP only if it answers the loss-versus-architecture question.
+- [ ] Replace the exploratory single split with multiple blocked 2016 folds.
+
+See `docs/peak-aware-options.md` for the feature, model-family, peak-awareness,
+and validation choices that remain available.
 
 **Choose using 2016 validation**
 
@@ -109,7 +126,7 @@ Promotion rule: a peak-aware model advances only if it reduces positive
 peak-window NMBE without an unacceptable ordinary-day error increase under a
 pre-registered constraint.
 
-## Stage 6 — Untouched 2017 final evaluation
+## Stage 6 — Held-out 2017 final evaluation
 
 - [ ] Create one explicitly labeled final-evaluation run.
 - [ ] Apply the frozen 2016-selected pipeline without retuning.
@@ -137,8 +154,11 @@ pre-registered constraint.
 
 ## Immediate next actions
 
-1. Resolve eligibility, proxy-event, prediction-cutoff, and morning-adjustment
+1. Freeze scale/coverage eligibility and audit load-regime shifts exposed by
+   the Ridge run.
+2. Resolve proxy-event, prediction-cutoff, holiday, and morning-adjustment
    choices from the closest cited papers.
-2. Only then run peak-window baseline comparisons inside 2016.
-3. Add the morning-adjusted day-matching variant after reproducing its exact
+3. Fit mean, weighted, and quantile gradient boosting with multiple blocked
+   2016 folds and the same leakage-safe features.
+4. Add the morning-adjusted day-matching variant after reproducing its exact
    formula and clipping bounds.

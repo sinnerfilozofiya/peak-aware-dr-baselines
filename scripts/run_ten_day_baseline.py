@@ -13,6 +13,8 @@ peak-day result. The script reads exactly the 8,784 hourly rows in leap-year
 from __future__ import annotations
 
 import argparse
+import csv
+import gzip
 import json
 from pathlib import Path
 
@@ -26,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from peak_aware_dr_baselines.baselines.day_matching import (
+    ten_prior_weekday_full_days,
     ten_prior_weekday_mean,
 )
 from peak_aware_dr_baselines.metrics import cv_rmse, mae, nmbe
@@ -33,15 +36,36 @@ from peak_aware_dr_baselines.tracking import tracked_run
 
 ROOT = Path(__file__).resolve().parents[1]
 ELECTRICITY_PATH = ROOT / "data" / "raw" / "bdg2" / "electricity_cleaned.csv"
+METADATA_PATH = ROOT / "data" / "raw" / "bdg2" / "metadata.csv"
 FIGURE_DIR = ROOT / "reports" / "figures"
 TABLE_DIR = ROOT / "reports" / "tables"
 HOURS_IN_2016 = 366 * 24
 SMOKE_CANDIDATE_LIMIT = 100
+SEASONS = {
+    12: "Winter",
+    1: "Winter",
+    2: "Winter",
+    3: "Spring",
+    4: "Spring",
+    5: "Spring",
+    6: "Summer",
+    7: "Summer",
+    8: "Summer",
+    9: "Autumn",
+    10: "Autumn",
+    11: "Autumn",
+}
 
 
-def _read_2016(building: str | None) -> pd.DataFrame:
+def _read_2016(
+    building: str | None,
+    *,
+    all_buildings: bool = False,
+) -> pd.DataFrame:
     header = pd.read_csv(ELECTRICITY_PATH, nrows=0).columns.tolist()
-    if building is not None:
+    if all_buildings:
+        building_columns = header[1:]
+    elif building is not None:
         if building not in header:
             raise ValueError(f"unknown electricity building: {building}")
         building_columns = [building]
@@ -68,11 +92,7 @@ def _complete_weekdays(load: pd.Series) -> list[pd.Timestamp]:
     result: list[pd.Timestamp] = []
     for day, values in load.groupby(load.index.normalize()):
         day = pd.Timestamp(day)
-        if (
-            day.day_of_week < 5
-            and len(values) == 24
-            and np.isfinite(values).all()
-        ):
+        if day.day_of_week < 5 and len(values) == 24 and np.isfinite(values).all():
             result.append(day)
     return result
 
@@ -152,11 +172,267 @@ def _write_outputs(
     return figure_path, detail_path, summary_path
 
 
+def _metric_values(
+    actual: np.ndarray,
+    prediction: np.ndarray,
+) -> dict[str, float] | None:
+    observed = actual.reshape(-1)
+    estimated = prediction.reshape(-1)
+    if observed.size == 0 or observed.sum() == 0:
+        return None
+    return {
+        "nmbe_percent": nmbe(observed, estimated),
+        "cv_rmse_percent": cv_rmse(observed, estimated),
+        "mae_kwh": mae(observed, estimated),
+        "actual_mean_kwh": float(observed.mean()),
+        "baseline_mean_kwh": float(estimated.mean()),
+    }
+
+
+def _records(frame: pd.DataFrame) -> list[dict[str, object]]:
+    return json.loads(frame.to_json(orient="records"))
+
+
+def _evaluate_fleet(
+    frame: pd.DataFrame,
+    run_id: str,
+) -> tuple[dict[str, object], list[Path]]:
+    metadata = (
+        pd.read_csv(
+            METADATA_PATH,
+            usecols=["building_id", "site_id", "primaryspaceusage"],
+        )
+        .set_index("building_id")
+        .reindex(frame.columns)
+    )
+    metadata["primaryspaceusage"] = metadata["primaryspaceusage"].fillna("Unknown")
+    metadata["site_id"] = metadata["site_id"].fillna("Unknown")
+
+    TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+    per_building_path = TABLE_DIR / f"ten_day_fleet_buildings_{run_id}.csv"
+    building_season_path = TABLE_DIR / f"ten_day_fleet_seasons_{run_id}.csv"
+    type_path = TABLE_DIR / f"ten_day_fleet_types_{run_id}.csv"
+    type_season_path = TABLE_DIR / f"ten_day_fleet_type_seasons_{run_id}.csv"
+    worst_type_season_path = (
+        TABLE_DIR / f"ten_day_fleet_worst_by_type_season_{run_id}.csv"
+    )
+    exclusion_path = TABLE_DIR / f"ten_day_fleet_exclusions_{run_id}.csv"
+    candidate_path = TABLE_DIR / f"ten_day_fleet_candidates_{run_id}.csv.gz"
+    summary_path = TABLE_DIR / f"ten_day_fleet_summary_{run_id}.json"
+    figure_path = FIGURE_DIR / f"ten_day_fleet_diagnostics_{run_id}.png"
+
+    building_rows: list[dict[str, object]] = []
+    season_rows: list[dict[str, object]] = []
+    exclusions: list[dict[str, str]] = []
+    with gzip.open(candidate_path, "wt", encoding="utf-8", newline="") as stream:
+        candidate_writer = csv.writer(stream)
+        candidate_writer.writerow(["building_id", "target_date", "candidate_dates"])
+        for building in sorted(frame.columns):
+            building_type = str(metadata.at[building, "primaryspaceusage"])
+            site_id = str(metadata.at[building, "site_id"])
+            try:
+                result = ten_prior_weekday_full_days(frame[building])
+            except ValueError as error:
+                exclusions.append(
+                    {
+                        "building_id": building,
+                        "reason_code": "INSUFFICIENT_COMPLETE_WEEKDAYS",
+                        "detail": str(error),
+                    }
+                )
+                continue
+
+            overall = _metric_values(result.actual, result.values)
+            if overall is None:
+                exclusions.append(
+                    {
+                        "building_id": building,
+                        "reason_code": "ZERO_ACTUAL_DENOMINATOR",
+                        "detail": "All evaluable target-hour actual load sums to zero.",
+                    }
+                )
+                continue
+
+            building_rows.append(
+                {
+                    "building_id": building,
+                    "site_id": site_id,
+                    "primaryspaceusage": building_type,
+                    "target_days": len(result.target_dates),
+                    "first_target_date": result.target_dates.min().date().isoformat(),
+                    "last_target_date": result.target_dates.max().date().isoformat(),
+                    **overall,
+                }
+            )
+            for target_date, candidate_dates in zip(
+                result.target_dates,
+                result.candidate_dates,
+                strict=True,
+            ):
+                candidate_writer.writerow(
+                    [
+                        building,
+                        target_date.date().isoformat(),
+                        ";".join(day.date().isoformat() for day in candidate_dates),
+                    ]
+                )
+
+            target_seasons = np.array(
+                [SEASONS[date.month] for date in result.target_dates]
+            )
+            for season in ("Winter", "Spring", "Summer", "Autumn"):
+                mask = target_seasons == season
+                seasonal = _metric_values(
+                    result.actual[mask],
+                    result.values[mask],
+                )
+                if seasonal is None:
+                    continue
+                season_rows.append(
+                    {
+                        "building_id": building,
+                        "site_id": site_id,
+                        "primaryspaceusage": building_type,
+                        "season": season,
+                        "target_days": int(mask.sum()),
+                        **seasonal,
+                    }
+                )
+
+    per_building = pd.DataFrame(building_rows).sort_values(
+        "nmbe_percent", ascending=False
+    )
+    building_season = pd.DataFrame(season_rows).sort_values(
+        "nmbe_percent", ascending=False
+    )
+    exclusion_frame = pd.DataFrame(
+        exclusions,
+        columns=["building_id", "reason_code", "detail"],
+    )
+    per_building.to_csv(per_building_path, index=False)
+    building_season.to_csv(building_season_path, index=False)
+    exclusion_frame.to_csv(exclusion_path, index=False)
+
+    aggregation = {
+        "evaluated_buildings": ("building_id", "nunique"),
+        "mean_nmbe_percent": ("nmbe_percent", "mean"),
+        "median_nmbe_percent": ("nmbe_percent", "median"),
+        "median_cv_rmse_percent": ("cv_rmse_percent", "median"),
+        "median_mae_kwh": ("mae_kwh", "median"),
+    }
+    type_summary = (
+        per_building.groupby("primaryspaceusage", dropna=False)
+        .agg(**aggregation)
+        .reset_index()
+        .sort_values("median_nmbe_percent", ascending=False)
+    )
+    type_season_summary = (
+        building_season.groupby(
+            ["primaryspaceusage", "season"],
+            dropna=False,
+        )
+        .agg(**aggregation)
+        .reset_index()
+        .sort_values("median_nmbe_percent", ascending=False)
+    )
+    type_summary.to_csv(type_path, index=False)
+    type_season_summary.to_csv(type_season_path, index=False)
+
+    worst_by_type_season = (
+        building_season.sort_values("nmbe_percent", ascending=False)
+        .groupby(["primaryspaceusage", "season"], as_index=False)
+        .first()
+        .sort_values("nmbe_percent", ascending=False)
+    )
+    worst_by_type_season.to_csv(worst_type_season_path, index=False)
+
+    season_summary = (
+        building_season.groupby("season", dropna=False).agg(**aggregation).reset_index()
+    )
+    season_order = {"Winter": 0, "Spring": 1, "Summer": 2, "Autumn": 3}
+    season_summary["_order"] = season_summary["season"].map(season_order)
+    season_summary = season_summary.sort_values("_order").drop(columns="_order")
+
+    worst_overall = per_building.head(10)
+    worst_by_season = (
+        building_season.groupby("season", as_index=False)
+        .first()
+        .sort_values("nmbe_percent", ascending=False)
+    )
+    worst_by_type = (
+        per_building.groupby("primaryspaceusage", as_index=False)
+        .first()
+        .sort_values("nmbe_percent", ascending=False)
+    )
+    summary: dict[str, object] = {
+        "run_id": run_id,
+        "dataset": "BDG2 v1.0",
+        "analysis_year": 2016,
+        "source_buildings": len(frame.columns),
+        "evaluated_buildings": len(per_building),
+        "excluded_buildings": len(exclusion_frame),
+        "candidate_rule": "mean of ten prior complete weekdays",
+        "holiday_rule": "holidays retained; protocol choice remains open",
+        "evaluation_window": "complete 24-hour weekdays",
+        "overall_building_mean_nmbe_percent": float(
+            per_building["nmbe_percent"].mean()
+        ),
+        "overall_building_median_nmbe_percent": float(
+            per_building["nmbe_percent"].median()
+        ),
+        "overall_building_median_cv_rmse_percent": float(
+            per_building["cv_rmse_percent"].median()
+        ),
+        "overall_building_median_mae_kwh": float(per_building["mae_kwh"].median()),
+        "season_summary": _records(season_summary),
+        "worst_underprediction_buildings": _records(worst_overall),
+        "worst_underprediction_by_season": _records(worst_by_season),
+        "worst_underprediction_by_type": _records(worst_by_type),
+        "worst_underprediction_by_type_and_season": _records(worst_by_type_season),
+    }
+    summary_path.write_text(json.dumps(summary, indent=2))
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6), constrained_layout=True)
+    season_values = [
+        building_season.loc[
+            building_season["season"] == season,
+            "nmbe_percent",
+        ].to_numpy()
+        for season in ("Winter", "Spring", "Summer", "Autumn")
+    ]
+    axes[0].boxplot(season_values, tick_labels=list(season_order), showfliers=False)
+    axes[0].axhline(0, color="black", linewidth=1)
+    axes[0].set_ylabel("Building-season NMBE (%)")
+    axes[0].set_title("2016 full-day baseline bias by season")
+    top = building_season.head(15).sort_values("nmbe_percent")
+    labels = top["building_id"] + " · " + top["season"]
+    axes[1].barh(labels, top["nmbe_percent"], color="#B45309")
+    axes[1].set_xlabel("NMBE (%) · positive means underprediction")
+    axes[1].set_title("Largest underprediction building-seasons")
+    fig.savefig(figure_path, dpi=160)
+    plt.close(fig)
+
+    artifacts = [
+        per_building_path,
+        building_season_path,
+        type_path,
+        type_season_path,
+        worst_type_season_path,
+        exclusion_path,
+        candidate_path,
+        summary_path,
+        figure_path,
+    ]
+    return summary, artifacts
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--building")
     parser.add_argument("--target-date")
+    parser.add_argument("--all-buildings", action="store_true")
     args = parser.parse_args()
 
     run_record = ROOT / "experiments" / "runs" / args.run_id / "run.md"
@@ -164,6 +440,73 @@ def main() -> None:
         raise FileNotFoundError(
             f"create the immutable run record before execution: {run_record}"
         )
+
+    if args.all_buildings:
+        if args.building or args.target_date:
+            parser.error(
+                "--all-buildings cannot be combined with --building or --target-date"
+            )
+        frame = _read_2016(None, all_buildings=True)
+        params = {
+            "dataset": "BDG2 v1.0",
+            "dataset_md5": "44393dc4cf61e84dec105e955368c890",
+            "analysis_year": 2016,
+            "source_buildings": len(frame.columns),
+            "evaluation_window": "complete 24-hour weekdays",
+            "candidate_rule": "ten prior complete weekdays",
+            "candidate_count": 10,
+            "holiday_rule": "retained",
+            "morning_adjustment": "none",
+            "event_selection": "none-fleet-diagnostic",
+            "weather_features": "none",
+            "season_definition": "meteorological",
+        }
+        tags = {
+            "run_id": args.run_id,
+            "paper_role": "exploratory",
+            "protocol_status": "draft",
+            "data_split": "2016-development",
+            "scope": "all-electricity-buildings",
+        }
+        with tracked_run(run_name=args.run_id, params=params, tags=tags) as run:
+            summary, artifacts = _evaluate_fleet(frame, args.run_id)
+            metrics = {
+                "evaluated_buildings": summary["evaluated_buildings"],
+                "excluded_buildings": summary["excluded_buildings"],
+                "mean_nmbe_percent": summary["overall_building_mean_nmbe_percent"],
+                "median_nmbe_percent": summary["overall_building_median_nmbe_percent"],
+                "median_cv_rmse_percent": summary[
+                    "overall_building_median_cv_rmse_percent"
+                ],
+                "median_mae_kwh": summary["overall_building_median_mae_kwh"],
+            }
+            for season in summary["season_summary"]:
+                key = str(season["season"]).lower()
+                metrics[f"{key}_mean_nmbe_percent"] = season["mean_nmbe_percent"]
+                metrics[f"{key}_median_nmbe_percent"] = season["median_nmbe_percent"]
+            mlflow.log_metrics(metrics)
+            for path in artifacts:
+                mlflow.log_artifact(path)
+            mlflow.log_artifact(Path(__file__))
+            mlflow.log_artifact(
+                ROOT
+                / "src"
+                / "peak_aware_dr_baselines"
+                / "baselines"
+                / "day_matching.py"
+            )
+            mlflow.log_artifact(run_record)
+            mlflow_run_id = run.info.run_id
+        print(
+            json.dumps(
+                {
+                    "mlflow_run_id": mlflow_run_id,
+                    **summary,
+                },
+                indent=2,
+            )
+        )
+        return
 
     frame = _read_2016(args.building)
     building, target_day = _select_smoke_case(frame, args.target_date)
@@ -211,11 +554,7 @@ def main() -> None:
             mlflow.log_artifact(path)
         mlflow.log_artifact(Path(__file__))
         mlflow.log_artifact(
-            ROOT
-            / "src"
-            / "peak_aware_dr_baselines"
-            / "baselines"
-            / "day_matching.py"
+            ROOT / "src" / "peak_aware_dr_baselines" / "baselines" / "day_matching.py"
         )
         mlflow.log_artifact(run_record)
         mlflow_run_id = run.info.run_id

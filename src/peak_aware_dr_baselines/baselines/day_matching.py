@@ -16,6 +16,16 @@ class DayMatchingPrediction:
     candidate_dates: tuple[pd.Timestamp, ...]
 
 
+@dataclass(frozen=True)
+class FullDayPredictions:
+    """All evaluable full-day predictions for one building."""
+
+    target_dates: pd.DatetimeIndex
+    actual: np.ndarray
+    values: np.ndarray
+    candidate_dates: tuple[tuple[pd.Timestamp, ...], ...]
+
+
 def ten_prior_weekday_mean(
     load: pd.Series,
     target_index: pd.DatetimeIndex,
@@ -89,4 +99,74 @@ def ten_prior_weekday_mean(
     return DayMatchingPrediction(
         values=prediction,
         candidate_dates=tuple(sorted(candidate_dates)),
+    )
+
+
+def ten_prior_weekday_full_days(
+    load: pd.Series,
+    *,
+    n_days: int = 10,
+) -> FullDayPredictions:
+    """Predict every complete weekday after ``n_days`` complete predecessors.
+
+    This is the fleet-evaluation counterpart to :func:`ten_prior_weekday_mean`.
+    It applies the same candidate rule but uses cumulative sums for efficiency.
+    Incomplete weekdays are skipped as candidates and targets.
+    """
+    if not isinstance(load.index, pd.DatetimeIndex):
+        raise TypeError("load must have a DatetimeIndex")
+    if load.index.has_duplicates:
+        raise ValueError("load timestamps must be unique")
+    if n_days < 1:
+        raise ValueError("n_days must be at least one")
+
+    numeric_load = pd.to_numeric(load, errors="raise").sort_index()
+    index = numeric_load.index
+    normalized = index.normalize()
+    unique_days = pd.DatetimeIndex(normalized.unique())
+    day_codes = pd.factorize(normalized, sort=False)[0]
+    counts = np.bincount(day_codes, minlength=len(unique_days))
+    expected_hours = np.tile(np.arange(24), len(unique_days))
+    if (
+        not np.all(counts == 24)
+        or len(index) != len(expected_hours)
+        or not np.array_equal(index.hour, expected_hours)
+        or not np.all(index.minute == 0)
+        or not np.all(index.second == 0)
+    ):
+        raise ValueError(
+            "full-day evaluation requires exactly 24 hourly timestamps per source day"
+        )
+
+    daily = numeric_load.to_numpy(dtype=np.float64).reshape(len(unique_days), 24)
+    weekday_mask = unique_days.day_of_week < 5
+    complete_mask = np.isfinite(daily).all(axis=1)
+    usable_mask = weekday_mask & complete_mask
+    usable_dates = unique_days[usable_mask]
+    usable_values = daily[usable_mask]
+    if len(usable_dates) <= n_days:
+        available = max(0, len(usable_dates) - 1)
+        raise ValueError(
+            f"only {available} evaluable target days are available after "
+            f"requiring {n_days} complete prior weekdays"
+        )
+
+    cumulative = np.vstack(
+        [np.zeros((1, 24), dtype=np.float64), np.cumsum(usable_values, axis=0)]
+    )
+    predictions = (
+        cumulative[n_days : len(usable_values)]
+        - cumulative[: len(usable_values) - n_days]
+    ) / n_days
+    targets = usable_values[n_days:]
+    target_dates = usable_dates[n_days:]
+    candidates = tuple(
+        tuple(pd.Timestamp(day) for day in usable_dates[index - n_days : index])
+        for index in range(n_days, len(usable_dates))
+    )
+    return FullDayPredictions(
+        target_dates=target_dates,
+        actual=targets,
+        values=predictions,
+        candidate_dates=candidates,
     )
