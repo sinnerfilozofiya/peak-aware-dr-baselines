@@ -23,10 +23,12 @@ final evaluation period.
 
 ## Protocol status
 
-**Draft; confirmatory evaluation is blocked.** The current open decisions are
-maintained in `docs/protocol.md`. No 2017 result metric has been inspected.
-The initial descriptive audit read 2017 timestamps and aggregate data-quality
-counts, but no 2017 model, baseline-error, or comparative performance metric.
+**Peak window frozen; broader protocol draft; confirmatory evaluation is
+blocked.** The course project's primary endpoint is frozen as
+`peak-window-v1.0`; remaining open decisions are maintained in
+`docs/protocol.md`. No 2017 result metric has been inspected. The initial
+descriptive audit read 2017 timestamps and aggregate data-quality counts, but
+no 2017 model, baseline-error, or comparative performance metric.
 
 ## Methods tried
 
@@ -35,7 +37,8 @@ counts, but no 2017 model, baseline-error, or comparative performance metric.
 | Ten-prior-weekday day matching | Conventional reference baseline | [`20261128T201805Z-ten-day-smoke`](runs/20261128T201805Z-ten-day-smoke/run.md), [`20261128T203830Z-ten-day-fleet`](runs/20261128T203830Z-ten-day-fleet/run.md) | Leakage-safe core and all-building full-day 2016 diagnostic complete; peak protocol not yet run |
 | Morning-adjusted day matching | Conventional adjusted baseline | — | Not run |
 | Peak-weighted Ridge | First transparent peak-aware candidate | [`20261128T205020Z-peak-ridge`](runs/20261128T205020Z-peak-ridge/run.md) | Reduced median retrospective peak-day NMBE, but worsened overall bias/MAE; keep as a pipeline benchmark, not the final model |
-| Gradient boosting / quantile model | Main nonlinear peak-aware candidates | — | Options documented; not run |
+| Peak-weighted histogram gradient boosting | First nonlinear course-project candidate | [`20261129T132212Z-peak-hgb`](runs/20261129T132212Z-peak-hgb/run.md) | Under frozen 13:00–16:00 windows, improved signed bias versus day matching but was worse than Ridge on peak NMBE and worse than both comparators on peak MAE; do not promote the fixed configuration |
+| Tuned mean / quantile gradient boosting | Main nonlinear peak-aware candidates | — | Options documented; not run |
 
 ## Result ledger
 
@@ -46,6 +49,7 @@ counts, but no 2017 model, baseline-error, or comparative performance metric.
 | [`20261128T201805Z-ten-day-smoke`](runs/20261128T201805Z-ten-day-smoke/run.md) | `c13ee4c7027a4c6f8350481a8138031c` | 2026-11-28 | 2016 development | Ten-prior-weekday mean | Leakage tests passed; one outcome-independent full-day case had -13.079% NMBE | Keep the core implementation; do not treat the smoke metric as a peak result | Exploratory |
 | [`20261128T203830Z-ten-day-fleet`](runs/20261128T203830Z-ten-day-fleet/run.md) | `72436cdefcaf4ce9a1c32f30af8fcc5f` | 2026-11-28 | 2016 development | Fleet ten-prior-weekday mean | 1,530/1,578 buildings evaluated; mean/median NMBE -0.259%/-0.289%, with summer median +0.980% | Freeze scale/coverage eligibility and audit spring regime shifts before peak comparisons | Exploratory |
 | [`20261128T205020Z-peak-ridge`](runs/20261128T205020Z-peak-ridge/run.md) | `32191786ffc64415b14735d8169b2278` | 2026-11-28 | 2016 development | Peak-weighted Ridge | Peak-day median NMBE fell from +5.896% to +2.518%, but overall median NMBE worsened from -1.400% to -3.209% and overall MAE increased | Keep the leakage-safe model pipeline; move to blocked nonlinear/quantile candidates | Exploratory |
+| [`20261129T132212Z-peak-hgb`](runs/20261129T132212Z-peak-hgb/run.md) | `0cd710ec6efe4c9c888e49d70f41da59` | 2026-11-29 | 2016 development | Fixed peak-weighted histogram gradient boosting | On 1,286 buildings under `peak-window-v1.0`, median peak NMBE was +5.979% versus +7.704% day matching and +4.239% Ridge; peak MAE was 10.263 versus 9.781 and 9.068 kWh | Keep the nonlinear pipeline but do not promote this fixed configuration; next tune mean, weighted, and quantile objectives across blocked folds | Exploratory |
 
 ## Evidence map for the paper
 
@@ -88,6 +92,14 @@ increased overall overprediction and MAE. The tuner selected no peak weighting
 for 891 buildings, so this is pipeline evidence rather than support for Ridge as
 the final peak-aware model.
 
+The first nonlinear course-project candidate evaluated a common set of 1,286
+buildings under the frozen top-decile 13:00–16:00 endpoint. Fixed
+peak-weighted histogram gradient boosting reduced median peak-window NMBE by
+1.190 percentage points relative to day matching, but trailed Ridge by 1.605
+points. Its median peak MAE was also higher than both comparators. This is a
+useful negative configuration result and evidence that nonlinearity alone does
+not solve the peak-bias/absolute-error trade-off.
+
 ### Limitations
 
 - BDG2 has observed weather, not archived forecasts.
@@ -98,6 +110,8 @@ the final peak-aware model.
   pre-registered peak-window endpoint.
 - The Ridge comparison uses one exploratory blocked split and provisional
   top-decile full-day peak labels; it is not the final proposal endpoint.
+- The histogram-boosting run uses the frozen peak endpoint but one blocked
+  split and one untuned configuration; it is not a model-family verdict.
 
 ## Open questions
 
@@ -107,6 +121,7 @@ the final peak-aware model.
 - Which holiday calendar and missing-data thresholds apply?
 - Are learned models fitted per building or globally?
 - How are ordinary non-peak comparison days selected?
+- Which blocked-fold grid should tune mean, weighted, and quantile boosting?
 
 ## Decision timeline
 
@@ -118,3 +133,5 @@ the final peak-aware model.
 | 2026-11-28 | Keep the leakage-safe ten-prior-weekday core, but defer peak interpretation. | `20261128T201805Z-ten-day-smoke` | The method is ready for citation-matched holiday, event-window, and adjustment choices. |
 | 2026-11-28 | Keep the fleet baseline artifacts but resolve scale/coverage eligibility and audit spring regime shifts. | `20261128T203830Z-ten-day-fleet` | Later peak-aware comparisons must not be driven by unstable near-zero percentage errors. |
 | 2026-11-28 | Keep the Ridge feature/tuning pipeline but do not promote Ridge as the final model. | `20261128T205020Z-peak-ridge` | Next compare mean, weighted, and quantile boosting across multiple blocked 2016 folds. |
+| 2026-11-29 | Freeze the course-project primary endpoint as top-decile eligible weekday daily maxima evaluated from 13:00–16:00 with a 00:00 prediction cutoff. | `docs/peak-window-protocol.md` | Future model comparisons must use `peak-window-v1.0` unless a dated amendment supersedes it. |
+| 2026-11-29 | Keep the histogram-boosting pipeline but reject the fixed configuration for promotion. | `20261129T132212Z-peak-hgb` | Nonlinear follow-up must tune mean, weighted, and quantile losses across multiple 2016 folds and retain MAE constraints. |

@@ -5,6 +5,9 @@ protocol. It is an option set, not permission to choose settings after seeing
 2017. Every option must use only information available at the prediction
 cutoff. Development, tuning, and blocked evaluation remain inside 2016.
 
+The course project's primary proxy-day and 13:00–16:00 endpoint is frozen
+separately as `peak-window-v1.0` in `docs/peak-window-protocol.md`.
+
 ## Feature options
 
 ### A. Calendar and lagged load
@@ -115,3 +118,24 @@ The first candidate is **per-building peak-weighted Ridge regression**:
 Ridge is first because it cheaply tests the leakage contract, tuning logic, and
 benchmark comparison across many buildings. It is not expected to be the final
 model; nonlinear and quantile candidates remain planned.
+
+## Second implemented candidate
+
+The second candidate is fixed **per-building peak-weighted histogram gradient
+boosting**:
+
+- It uses the same leakage-safe calendar and shifted-load features as Ridge.
+- Training hours at or above each building's pre-September 90th percentile
+  receive weight 3.
+- The predeclared configuration uses squared loss, learning rate 0.05, 60
+  iterations, 15 leaves, 40 minimum samples per leaf, and L2 regularization 1.
+- It refits through August 2016 and evaluates September–December under
+  `peak-window-v1.0`.
+- The existing Ridge alpha and weight selected in its earlier 2016 validation
+  run are refitted and rescored on the same frozen windows.
+
+This fixed configuration reduced median peak-window NMBE relative to day
+matching but had higher NMBE than Ridge and higher median peak MAE than both
+comparators. It is retained as a nonlinear pipeline check, not promoted as the
+course project's selected model. Blocked tuning of mean, weighted, and quantile
+boosting remains planned.

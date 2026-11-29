@@ -1,0 +1,4 @@
+building_id,reason_code,detail
+Eagle_office_Mable,COMMON_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE
+Hog_office_Leanne,COMMON_EVALUATION_UNAVAILABLE,fewer than 500 finite pre-September training hours
+Lamb_assembly_Alden,COMMON_EVALUATION_UNAVAILABLE,actual load must have a non-zero sum for NMBE

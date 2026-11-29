@@ -15,6 +15,10 @@ whether any held-out outcome had already been inspected.
 
 - Development, tuning, and blocked temporal validation use 2016 only.
 - 2017 is the untouched final evaluation period.
+- The primary proxy peak-day and peak-window endpoint is frozen as
+  `peak-window-v1.0` in `docs/peak-window-protocol.md`: top-decile eligible
+  weekday daily maxima and the 13:00–16:00 source-local window. This freezes
+  the endpoint only; it does not freeze this broader protocol.
 - Metrics are computed for each building first. Buildings, rather than hours,
   are the resampling unit in paired bootstrap comparisons.
 - Retrospective event labels may use event-day outcomes. No event-window outcome
@@ -29,8 +33,8 @@ whether any held-out outcome had already been inspected.
 
 | Question | Current decision | State |
 | --- | --- | --- |
-| Published proxy-peak rule | Select the closest applicable published rule and reproduce its threshold, ranking period, and tie handling exactly. Record a full citation here. | OPEN |
-| Primary event window | Choose one fixed local-clock interval from the cited evaluation design. | OPEN |
+| Published proxy-peak rule | Course-project rule frozen on 2026-11-29: select the top `ceil(10%)` eligible weekday daily maxima independently within each validation/evaluation block, with earlier-date tie-breaking. See `docs/peak-window-protocol.md`; this is an explicit operationalization rather than a claim of exact paper reproduction. | FIXED |
+| Primary event window | Frozen on 2026-11-29 as 13:00 inclusive to 16:00 exclusive in the BDG2 source local clock, with a 00:00 target-day prediction cutoff. See `docs/peak-window-protocol.md` and Granderson et al. (2021), *Energy and Buildings* 245:111031. | FIXED |
 | Sensitivity windows | Pre-register any alternative start times and durations; otherwise report none. | OPEN |
 | Prediction time | Define one local-clock cutoff before the primary event window. Features must be available by this cutoff. | OPEN |
 | Morning-adjustment period | Reproduce the cited method's hours, formula, and clipping bounds exactly. | OPEN |

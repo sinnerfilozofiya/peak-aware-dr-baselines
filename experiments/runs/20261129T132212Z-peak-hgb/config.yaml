@@ -1,0 +1,46 @@
+run_id: 20261129T132212Z-peak-hgb
+course_context: masters-machine-learning-course-project
+dataset: BDG2-v1.0
+dataset_md5: 44393dc4cf61e84dec105e955368c890
+analysis_year: 2016
+protocol_version: peak-window-v1.0
+peak_day:
+  eligible_days: complete_weekdays
+  fraction: 0.10
+  count_rule: ceil
+  score: complete_day_maximum
+  tie_break: earlier_date
+peak_window:
+  start_hour_inclusive: 13
+  end_hour_exclusive: 16
+  prediction_cutoff: "00:00 target day"
+split:
+  ridge_original_train_end_exclusive: 2016-07-01
+  ridge_original_validation_end_exclusive: 2016-09-01
+  common_refit_end_exclusive: 2016-09-01
+  evaluation_end_exclusive: 2017-01-01
+features:
+  - hour_cycle
+  - weekday_cycle
+  - year_cycle
+  - lag_24h
+  - lag_48h
+  - lag_168h
+  - prior_24h_mean_shifted_24h
+  - prior_7d_mean_shifted_24h
+weather_features: none
+histogram_gradient_boosting:
+  loss: squared_error
+  learning_rate: 0.05
+  max_iter: 60
+  max_leaf_nodes: 15
+  min_samples_leaf: 40
+  l2_regularization: 1.0
+  peak_quantile: 0.90
+  peak_weight: 3.0
+  early_stopping: false
+  random_state: 20261128
+ridge_settings_source: reports/tables/peak_weighted_ridge_buildings_20261128T205020Z-peak-ridge.csv
+comparators:
+  - ten_prior_complete_weekday_mean
+  - existing_peak_weighted_ridge_candidate

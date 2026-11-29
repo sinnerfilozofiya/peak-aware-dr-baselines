@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A long-form tutorial and project record for peak-aware demand-response baselines.">
+  <title>Peak-Aware Demand-Response Baselines · Project Tutorial</title>
+  <style>
+    :root {
+      --ink: #17231d;
+      --muted: #64736a;
+      --paper: #f5f3eb;
+      --surface: #fffdf8;
+      --line: #d8d5c9;
+      --green: #0e6b48;
+      --green-2: #2f946d;
+      --green-soft: #e7f2eb;
+      --lime: #c9e76b;
+      --amber: #c97b1f;
+      --amber-soft: #fff3dc;
+      --red: #a94442;
+      --red-soft: #fbeceb;
+      --blue: #38798b;
+      --shadow: 0 18px 55px rgba(27, 46, 36, .09);
+      --measure: 790px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 17px/1.72 Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--green); text-underline-offset: .2em; }
+    p { margin: .8rem 0 1.15rem; }
+    code {
+      padding: .12em .36em;
+      border-radius: .35em;
+      background: #e9eee8;
+      color: #164b38;
+      font: .88em ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    h1, h2, h3, h4 {
+      margin: 0;
+      line-height: 1.12;
+      letter-spacing: -.035em;
+    }
+    h1 { max-width: 930px; font-size: clamp(2.8rem, 7vw, 6rem); }
+    h2 {
+      margin-top: 1.2rem;
+      padding-top: 1.5rem;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+    }
+    h3 { margin-top: 2rem; font-size: 1.45rem; }
+    h4 { margin-top: 1.4rem; font-size: 1.03rem; letter-spacing: -.01em; }
+    ul, ol { padding-left: 1.35rem; }
+    li { margin: .45rem 0; }
+    strong { color: #123d2e; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 72vh;
+      display: grid;
+      align-items: end;
+      color: white;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(201, 231, 107, .22), transparent 25%),
+        linear-gradient(135deg, #0d281d, #145d42 72%, #1b7251);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -9vw;
+      bottom: -16vw;
+      width: 43vw;
+      height: 43vw;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 50%;
+      box-shadow: 0 0 0 6vw rgba(255,255,255,.025), 0 0 0 13vw rgba(255,255,255,.02);
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 100px 0 72px;
+    }
+    .kicker {
+      margin-bottom: 14px;
+      color: var(--lime);
+      font-size: .73rem;
+      font-weight: 850;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .hero .dek {
+      max-width: 850px;
+      margin-top: 24px;
+      color: #dfebe3;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 30px; }
+    .badge {
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      color: white;
+      font-size: .78rem;
+      font-weight: 750;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, var(--measure));
+      gap: clamp(40px, 7vw, 90px);
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 50px 0 110px;
+    }
+    .toc {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,253,248,.92);
+      box-shadow: 0 9px 30px rgba(30, 48, 39, .05);
+      backdrop-filter: blur(12px);
+    }
+    .toc b {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: .7rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .toc a {
+      display: block;
+      padding: 5px 8px;
+      border-left: 2px solid transparent;
+      color: #506158;
+      font-size: .81rem;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+    .toc a:hover, .toc a.active {
+      border-left-color: var(--green);
+      color: var(--green);
+      background: var(--green-soft);
+    }
+    article { min-width: 0; }
+    section {
+      padding: 20px 0 52px;
+      border-bottom: 1px solid var(--line);
+    }
+    section:last-child { border-bottom: 0; }
+    .lead { color: #43544a; font-size: 1.18rem; line-height: 1.65; }
+
+    .callout {
+      margin: 24px 0;
+      padding: 18px 21px;
+      border: 1px solid #9dc9ac;
+      border-left: 5px solid var(--green);
+      border-radius: 8px 13px 13px 8px;
+      background: var(--green-soft);
+      color: #184a32;
+    }
+    .callout.warn {
+      border-color: #e1ba76;
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+      color: #62491b;
+    }
+    .callout.risk {
+      border-color: #dfa5a2;
+      border-left-color: var(--red);
+      background: var(--red-soft);
+      color: #6b2928;
+    }
+    .formula {
+      margin: 22px 0;
+      padding: 18px 22px;
+      overflow-x: auto;
+      border-left: 5px solid var(--green);
+      border-radius: 4px 12px 12px 4px;
+      background: #e8f0e9;
+      font: .95rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .grid { display: grid; gap: 15px; margin: 24px 0; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: 0 7px 25px rgba(31, 48, 39, .045);
+    }
+    .card p { margin: 7px 0 0; color: var(--muted); font-size: .92rem; }
+    .number {
+      display: block;
+      color: var(--green);
+      font-size: clamp(1.65rem, 3vw, 2.5rem);
+      font-weight: 850;
+      letter-spacing: -.055em;
+      line-height: 1.05;
+    }
+    .run {
+      margin: 34px 0;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--green);
+      border-radius: 17px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .run-label {
+      color: var(--green);
+      font-size: .72rem;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .run h3 { margin-top: 7px; }
+    .run-id {
+      display: block;
+      margin: 9px 0 20px;
+      color: var(--muted);
+      font-size: .76rem;
+      overflow-wrap: anywhere;
+    }
+    table {
+      width: 100%;
+      margin: 22px 0;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: .88rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: #194733; background: #e9f1ea; }
+    .table-wrap { overflow-x: auto; }
+    .fine { color: var(--muted); font-size: .8rem; }
+
+    .chart {
+      margin: 26px 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .chart-title { margin-bottom: 5px; font-weight: 800; }
+    .chart-note { margin: 0 0 18px; color: var(--muted); font-size: .82rem; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 92px;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0;
+      font-size: .85rem;
+    }
+    .track {
+      position: relative;
+      height: 17px;
+      border-radius: 5px;
+      background: #e2e4dc;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      width: calc(var(--v) * 1%);
+      border-radius: inherit;
+      background: var(--green);
+      transform-origin: left;
+      animation: grow .9s ease both;
+    }
+    .fill.amber { background: var(--amber); }
+    .fill.blue { background: var(--blue); }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: .78rem; }
+    .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      margin: 25px 0;
+      counter-reset: stage;
+    }
+    .step {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      counter-increment: stage;
+    }
+    .step::before {
+      content: counter(stage);
+      display: grid;
+      width: 29px;
+      height: 29px;
+      margin-bottom: 10px;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--green);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+    .step b { display: block; font-size: .9rem; }
+    .step span { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { position: relative; padding-left: 27px; }
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 900;
+    }
+    footer {
+      padding: 42px 20px;
+      color: #d9e8df;
+      text-align: center;
+      background: #10251c;
+      font-size: .85rem;
+    }
+    #reading-progress {
+      position: fixed;
+      z-index: 20;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 4px;
+      background: var(--lime);
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .toc { position: relative; top: 0; max-height: none; }
+      .grid.three, .grid.four, .flow { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      body { font-size: 16px; }
+      .hero-inner, .layout { width: min(100% - 28px, 1120px); }
+      .grid.two, .grid.three, .grid.four, .flow { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 110px 1fr 74px; gap: 8px; }
+      .run { padding: 20px; }
+    }
+    @media print {
+      body { background: white; font-size: 11pt; }
+      .hero { min-height: auto; color: var(--ink); background: white; }
+      .hero .dek { color: var(--muted); }
+      .hero .badge { color: var(--ink); border-color: var(--line); }
+      .hero-inner { padding: 35px 0; }
+      .layout { display: block; width: 100%; padding: 0; }
+      .toc, #reading-progress { display: none; }
+      section { break-inside: auto; }
+      .run, .card, .chart { break-inside: avoid; box-shadow: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .fill { animation: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="reading-progress" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Project tutorial and evidence record · 29 November 2026</div>
+    <h1>Learning the peak-aware demand-response baseline project</h1>
+    <p class="dek">A continuous, top-to-bottom explanation of the research problem, the BDG2 data, every tracked experiment, what the results mean, and what must happen before the final 2017 evaluation.</p>
+    <div class="badges">
+      <span class="badge">BDG2 v1.0</span>
+      <span class="badge">2016 development</span>
+      <span class="badge">2017 performance holdout</span>
+      <span class="badge">5 MLflow-linked runs</span>
+      <span class="badge">28 tests passing</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="On this page">
+    <b>On this page</b>
+    <a href="#problem">1. Problem and goal</a>
+    <a href="#data">2. Data and split</a>
+    <a href="#day-matching">3. Day matching</a>
+    <a href="#metrics">4. How success is measured</a>
+    <a href="#experiments">5. Experiments in order</a>
+    <a href="#options">6. Modeling options</a>
+    <a href="#tests">7. Tests and safeguards</a>
+    <a href="#path-two">8. Proposal path two</a>
+    <a href="#lessons">9. Lessons learned</a>
+    <a href="#open-work">10. Open work</a>
+    <a href="#assessment">11. Risks and assessment</a>
+  </nav>
+
+  <article>
+    <section id="problem">
+      <div class="kicker">The research question</div>
+      <h2>Why a “normal load” estimate matters</h2>
+      <p class="lead">Demand response asks a building to reduce electricity use during a stressed period. The reduction cannot be measured directly because we never observe the counterfactual: how much electricity that same building would have used at that moment if no request had been made.</p>
+      <p>A <strong>baseline</strong> estimates that missing counterfactual. If the baseline says the building would normally use 500 kWh and the meter shows 420 kWh during an event, the estimated reduction is 80 kWh. In this project the settlement-style sign is therefore <strong>baseline minus actual</strong>.</p>
+      <p>The difficulty is that simple baselines often use recent ordinary days. Peak events are, by definition, unusual. A very hot afternoon, an atypical schedule, or a fast-changing load regime can push normal demand above the recent-day average. If the baseline predicts too little, a building can appear to have delivered less reduction than it really did.</p>
+
+      <div class="callout">
+        <strong>Research question.</strong> Can a model designed to pay more attention to high-load conditions reduce baseline underprediction on peak days, without using information that would not have been available when the prediction was made?
+      </div>
+
+      <h3>What “peak-aware” means here</h3>
+      <p>Peak-aware does not mean that the model is told the future event load. It means the learning procedure can give greater importance to high-load examples from the <em>past</em>, fit an upper conditional quantile, oversample historically high-load days, or react to legal pre-event risk signals such as calendar and forecast information. The project is testing whether that emphasis improves peak-day estimates without simply inflating every prediction.</p>
+
+      <h3>What the project is not trying to do</h3>
+      <ul>
+        <li>It is not dispatching real demand-response events or measuring actual customer behavior under an incentive.</li>
+        <li>It is not forecasting total grid demand; the unit of analysis is a building meter.</li>
+        <li>It is not maximizing apparent demand reduction by making baselines artificially high.</li>
+        <li>It is not treating observed event-window weather as if it were a forecast known in advance.</li>
+        <li>It is not using 2017 repeatedly for model selection. The final model comparison is meant to happen there once, after choices are frozen.</li>
+      </ul>
+    </section>
+
+    <section id="data">
+      <div class="kicker">The evidence base</div>
+      <h2>Building Data Genome Project 2</h2>
+      <p>The study uses the cleaned electricity, metadata, and weather portions of <strong>BDG2 v1.0</strong>, a public non-residential building dataset. The complete release describes 3,053 meters from 1,636 buildings at 19 sites. This project focuses on the 1,578 electricity-meter columns that appear in the cleaned electricity table.</p>
+
+      <div class="grid four">
+        <div class="card"><span class="number">1,636</span><p>building metadata records</p></div>
+        <div class="card"><span class="number">1,578</span><p>cleaned electricity series</p></div>
+        <div class="card"><span class="number">19</span><p>sites with local context</p></div>
+        <div class="card"><span class="number">17,544</span><p>hourly timestamps across two years</p></div>
+      </div>
+
+      <h3>How the three cleaned files fit together</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Shape and role</th><th>Important fields</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Electricity</strong></td>
+              <td>A wide hourly table: one timestamp column and one load column per building. Values are hourly electricity readings, reported as kWh in the cleaned release.</td>
+              <td><code>timestamp</code> plus 1,578 building identifiers such as <code>Bear_assembly_Angel</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Metadata</strong></td>
+              <td>One row per building, 32 fields. It links each electricity series to a site and describes use, area, timezone, meter availability, and other building context.</td>
+              <td><code>building_id</code>, <code>site_id</code>, <code>primaryspaceusage</code>, <code>sqm</code>, <code>timezone</code>, meter flags and descriptive attributes.</td>
+            </tr>
+            <tr>
+              <td><strong>Weather</strong></td>
+              <td>Hourly site-level context, 10 fields. Weather is observed rather than an archived operational forecast.</td>
+              <td><code>timestamp</code>, <code>site_id</code>, air and dew temperature, cloud coverage, precipitation depth, sea-level pressure, wind direction and speed.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The separate interactive BDG2 data guide remains the exhaustive field reference. It documents all 1,579 electricity fields, all 32 metadata fields, and all 10 weather fields, including semantic data types and units.</p>
+
+      <h3>Why 2016 and 2017 have different jobs</h3>
+      <p><strong>2016 is development data.</strong> It can be used to understand quality, write tests, fit models, tune hyperparameters, compare candidates, and make protocol choices. When a temporal validation split is needed, the project divides 2016 into earlier training periods and later validation or evaluation periods.</p>
+      <p><strong>2017 is the final performance holdout.</strong> The intention is to apply a frozen 2016-selected pipeline to it once, without tuning on the answer. An early descriptive audit did read 2017 timestamps and aggregate data-quality counts, so it would be inaccurate to say that no 2017 cell has ever been touched. The important scientific boundary remains intact: no 2017 baseline error, model error, or comparative performance metric has been calculated.</p>
+
+      <h3>What the first audit found</h3>
+      <ul>
+        <li>Electricity missingness was 5.433% over the full source and 6.190% in 2016.</li>
+        <li>Numeric weather missingness was 24.642%, making weather availability a real modeling constraint.</li>
+        <li>1,339 buildings had at least 90% observed 2016 hours, but 90% is descriptive—not yet the frozen eligibility threshold.</li>
+        <li>Load scale spans orders of magnitude. Near-zero periods can make percentage errors look enormous even when absolute errors are tiny.</li>
+        <li>Some buildings show possible regime changes, including a broad spring shift among several Panther-site meters.</li>
+      </ul>
+    </section>
+
+    <section id="day-matching">
+      <div class="kicker">The conventional reference</div>
+      <h2>How ten-prior-weekday day matching works</h2>
+      <p>For each target weekday, the baseline looks backward through history and selects the ten most recent weekdays with a complete set of 24 finite hourly values. It predicts each target clock hour by averaging the same clock hour across those ten dates.</p>
+      <div class="formula">baseline(target day, hour) = mean(load on the same hour of the 10 most recent complete prior weekdays)</div>
+      <p>Monday at 14:00 is therefore predicted using 14:00 from ten earlier eligible weekdays. Weekends are excluded. Incomplete historical days are skipped deterministically. Holidays are currently retained because the project has not yet selected and versioned the correct holiday calendar. Morning adjustment is also intentionally absent until its exact published formula and clipping limits are cited.</p>
+      <p>The method is simple, auditable, and impossible to improve through opaque tuning. That makes it a useful conventional floor. It is not necessarily strong enough for unusual peak conditions, and the proposal treats it as a benchmark to beat rather than a literal lower bound on every metric.</p>
+      <div class="callout warn">
+        <strong>Leakage rule.</strong> Candidate dates must be strictly earlier than the target day. Changing the target-day or future load must not change the prediction. The tests enforce both properties.
+      </div>
+    </section>
+
+    <section id="metrics">
+      <div class="kicker">Reading the results</div>
+      <h2>Three error measures, three different questions</h2>
+      <div class="formula">NMBE (%) = 100 × sum(actual − prediction) / sum(actual)</div>
+      <p><strong>NMBE</strong> measures signed bias. Positive NMBE means the baseline is too low—underprediction, the central concern in this project. Negative NMBE means overprediction. Because positive and negative hourly errors can cancel, NMBE must be reported with magnitude-based metrics.</p>
+      <div class="grid two">
+        <div class="card">
+          <h3>MAE</h3>
+          <p>Mean absolute error stays in the load unit, kWh. It answers: how far away is the prediction on a typical hour, regardless of direction?</p>
+        </div>
+        <div class="card">
+          <h3>CV(RMSE)</h3>
+          <p>Root-mean-square error normalized by average actual load. It emphasizes large misses and allows comparisons across differently sized buildings.</p>
+        </div>
+      </div>
+      <p>Metrics are calculated per building first. This prevents a handful of very large buildings from silently dominating the fleet result. Later paired uncertainty analyses will also resample buildings rather than treating thousands of correlated hours as independent evidence.</p>
+    </section>
+
+    <section id="experiments">
+      <div class="kicker">The tracked evidence</div>
+      <h2>Every run so far, in chronological order</h2>
+      <p>There are five complete tracked runs. Each has an immutable Markdown record and an MLflow record containing parameters, metrics, and artifacts. The two descriptive runs established the data contract; the next three exercised the baseline and first learned candidate.</p>
+
+      <div class="run">
+        <div class="run-label">Run 1 · Descriptive foundation</div>
+        <h3>BDG2 data overview</h3>
+        <span class="run-id">20261128T192200Z-data-overview · MLflow 65971ef4ba734d4c99df44660f9f5aa4</span>
+        <p><strong>Purpose.</strong> Establish the size, date range, missingness, site coverage, and 2016 peak patterns before selecting a smoke case or fitting a model.</p>
+        <p><strong>Method.</strong> The run joined electricity-column identities to metadata, summarized source coverage, and generated three 2016 visual diagnostics: representative summer traces, the distribution of daily peaks, and a month-by-hour fleet heatmap. No model or prediction metric was computed. The full source was read only for timestamp and aggregate quality auditing; all visual load analysis was restricted to 2016.</p>
+        <div class="grid three">
+          <div class="card"><span class="number">6.190%</span><p>missing electricity cells in 2016</p></div>
+          <div class="card"><span class="number">24.642%</span><p>missing numeric weather cells</p></div>
+          <div class="card"><span class="number">1,339</span><p>buildings at least 90% observed</p></div>
+        </div>
+        <p><strong>Notable findings.</strong> <code>Hog_education_Janell</code> had the largest summer 99th-percentile load among the descriptive-coverage subset, 6,957.160 kWh. <code>Hog_office_Lavon</code> had a 73.057× relative summer peak ratio, but its near-zero periods made it a quality-review candidate, not an automatic modeling target.</p>
+        <p><strong>Lesson and decision.</strong> A dramatic percentage does not prove a useful modeling opportunity. Eligibility must be frozen from coverage, scale, gaps, and operational quality before ranking performance.</p>
+      </div>
+
+      <div class="run">
+        <div class="run-label">Run 2 · Human-readable data exploration</div>
+        <h3>Interactive BDG2 data guide</h3>
+        <span class="run-id">20261128T194056Z-bdg2-data-guide · MLflow 1fcbed06aa734921a3343bb7ca5ee194</span>
+        <p><strong>Purpose.</strong> Give new users a safe, searchable alternative to opening a 169 MiB wide CSV directly in the editor.</p>
+        <p><strong>Method.</strong> The generator read all input headers, all metadata rows, and only the first 72 hours of 2016 electricity for an illustrative chart. It embedded the schema, definitions, file relationships, leakage warnings, and chart into one offline HTML file. It did not read 2017 or calculate model metrics.</p>
+        <p><strong>Result.</strong> The guide documents 1,579 electricity fields, 32 metadata fields, and 10 weather fields. Browser checks covered responsive layout, file tabs, live field search, and canvas rendering. No external URL, stylesheet, script, or CDN dependency was present.</p>
+        <p><strong>Lesson and decision.</strong> Large research data should be explored through purpose-built summaries rather than opened whole in an IDE. The guide is retained as the introductory data reference and should be regenerated if the schema or protocol changes.</p>
+      </div>
+
+      <div class="run">
+        <div class="run-label">Run 3 · Mechanics smoke test</div>
+        <h3>Ten-day baseline on one deterministic building-day</h3>
+        <span class="run-id">20261128T201805Z-ten-day-smoke · MLflow c13ee4c7027a4c6f8350481a8138031c</span>
+        <p><strong>Purpose.</strong> Prove that the conventional baseline creates a finite, reproducible 24-hour prediction from exactly ten strictly prior weekdays before attempting a fleet comparison.</p>
+        <p><strong>Selection and settings.</strong> The runner considered at most the first 100 lexicographically sorted electricity columns and chose the first building/day with a complete non-zero target and ten complete predecessors. This outcome-independent rule selected <code>Bear_assembly_Angel</code> on 15 January 2016. The prediction cutoff was the start of the target day. The event window was the full 24 hours. Weather, holiday exclusion, and morning adjustment were off.</p>
+        <p><strong>Result.</strong> Mean predicted load was 522.3722 kWh per hour versus 461.9521 kWh actual. NMBE was <strong>−13.0793%</strong>, CV(RMSE) <strong>17.9946%</strong>, and MAE <strong>66.2926 kWh</strong>. The negative NMBE means overprediction.</p>
+        <div class="chart">
+          <div class="chart-title">Smoke-test metric profile</div>
+          <p class="chart-note">Bars are scaled for readability; the values are the reported metrics.</p>
+          <div class="bar-row"><span>|NMBE|</span><div class="track"><div class="fill amber" style="--v:73"></div></div><b>13.08%</b></div>
+          <div class="bar-row"><span>CV(RMSE)</span><div class="track"><div class="fill blue" style="--v:100"></div></div><b>17.99%</b></div>
+          <div class="bar-row"><span>MAE</span><div class="track"><div class="fill" style="--v:52"></div></div><b>66.29 kWh</b></div>
+        </div>
+        <p><strong>Lesson and decision.</strong> This run proved the mechanics and sign convention, not the research hypothesis. The day was not selected as a peak event, so its error must not be presented as evidence for or against peak awareness. The core implementation was kept.</p>
+      </div>
+
+      <div class="run">
+        <div class="run-label">Run 4 · Fleet diagnostic</div>
+        <h3>Ten-day baseline across all 2016 electricity buildings</h3>
+        <span class="run-id">20261128T203830Z-ten-day-fleet · MLflow 72436cdefcaf4ce9a1c32f30af8fcc5f</span>
+        <p><strong>Purpose.</strong> Measure where the conventional method underpredicts across buildings, seasons, and use types, and identify strata that deserve later peak-aware investigation.</p>
+        <p><strong>Method and eligibility.</strong> The runner attempted all 1,578 electricity series. A building needed at least eleven complete 24-hour weekdays and a non-zero total actual denominator. For every evaluable weekday after the first ten candidates, it predicted the complete day from the ten most recent complete prior weekdays. Weather, holidays, and morning adjustment were not used. Every candidate date and every exclusion reason was saved.</p>
+        <div class="grid four">
+          <div class="card"><span class="number">1,530</span><p>buildings evaluated</p></div>
+          <div class="card"><span class="number">48</span><p>excluded: 35 history, 13 zero denominator</p></div>
+          <div class="card"><span class="number">−0.259%</span><p>mean building NMBE</p></div>
+          <div class="card"><span class="number">−0.289%</span><p>median building NMBE</p></div>
+        </div>
+        <p>Median CV(RMSE) was <strong>17.4087%</strong> and median MAE was <strong>6.8173 kWh</strong>. Fleet-average signed bias was close to zero, but this concealed meaningful seasonal and subgroup patterns.</p>
+        <div class="chart">
+          <div class="chart-title">Median NMBE by season</div>
+          <p class="chart-note">Positive is underprediction. Summer moved to +0.9795%; winter was −0.7959%.</p>
+          <div class="bar-row"><span>Winter</span><div class="track"><div class="fill blue" style="--v:32"></div></div><b>−0.796%</b></div>
+          <div class="bar-row"><span>Spring</span><div class="track"><div class="fill blue" style="--v:23"></div></div><b>−0.57%</b></div>
+          <div class="bar-row"><span>Summer</span><div class="track"><div class="fill amber" style="--v:39"></div></div><b>+0.980%</b></div>
+          <div class="bar-row"><span>Autumn</span><div class="track"><div class="fill blue" style="--v:23"></div></div><b>−0.57%</b></div>
+        </div>
+        <p><strong>Use-type findings.</strong> Retail in spring had the highest type-season median NMBE at +6.4672%, followed by food sales/service in summer at +5.1861%, warehouse/storage in summer at +3.2792%, and lodging/residential in summer at +2.3005%.</p>
+        <p><strong>Credible diagnostic candidates.</strong> <code>Moose_education_Leland</code> showed +9.1061% overall NMBE across 249 target days at a substantial 639.1 kWh mean load. <code>Moose_education_Florence</code> showed +71.6733% summer NMBE across 66 days at 42.5 kWh mean load.</p>
+        <p><strong>Lesson and decision.</strong> Fleet-average bias can hide serious local underprediction. Yet raw worst-case rankings were often dominated by tiny loads—for example, +89.5238% NMBE at only 0.0072 kWh mean actual. The baseline and artifacts were kept, but the result reinforced the need for frozen scale and coverage rules and a regime-shift audit.</p>
+      </div>
+
+      <div class="run">
+        <div class="run-label">Run 5 · First learned candidate</div>
+        <h3>Per-building peak-weighted Ridge</h3>
+        <span class="run-id">20261128T205020Z-peak-ridge · MLflow 32191786ffc64415b14735d8169b2278</span>
+        <p><strong>Purpose.</strong> Exercise the full leakage-safe feature, tuning, blocked-evaluation, and benchmark-comparison path before trying nonlinear models.</p>
+        <h4>Features</h4>
+        <ul>
+          <li>Cyclical hour-of-day, day-of-week, and day-of-year: sine and cosine pairs.</li>
+          <li>Same-building load at 24, 48, and 168 hours before the target hour.</li>
+          <li>Prior-24-hour and prior-seven-day means, each shifted by at least 24 hours.</li>
+          <li>No weather and no metadata in this first candidate.</li>
+        </ul>
+        <p>All load features are at least one day old. A realized peak label is never an input feature.</p>
+        <h4>Model, peak weighting, and hyperparameters</h4>
+        <p>Each building received its own pipeline: standardize all features, then fit linear Ridge regression. The regularization grid was <code>alpha ∈ {0.1, 1, 10}</code>. Within each training fold, hours at or above that building's 90th-percentile load received sample weight <code>{1, 3, 10}</code>; all other hours had weight 1.</p>
+        <p>A separate retrospective peak-day label selected the highest 10% of complete weekday daily maxima within each validation or evaluation block. Date ascending broke equal-load ties deterministically. Those outcome labels were legal for training weights and evaluation strata, but not as predictors.</p>
+        <h4>Temporal sequence</h4>
+        <div class="flow">
+          <div class="step"><b>Train</b><span>January–June 2016</span></div>
+          <div class="step"><b>Tune</b><span>July–August 2016</span></div>
+          <div class="step"><b>Refit</b><span>All legal data through August</span></div>
+          <div class="step"><b>Evaluate</b><span>September–December 2016</span></div>
+        </div>
+        <p>The tuner chose the lowest validation peak-day MAE among configurations whose ordinary-day MAE was no more than 5% worse than the best unweighted Ridge candidate. The comparator was the unadjusted ten-prior-complete-weekday mean on the exact same target days and hours.</p>
+        <h4>Results across 1,289 evaluable buildings</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric, building-level median</th><th>Day matching</th><th>Ridge</th><th>Interpretation</th></tr></thead>
+            <tbody>
+              <tr><td>Overall NMBE</td><td>−1.4005%</td><td>−3.2091%</td><td>Ridge overpredicted more overall.</td></tr>
+              <tr><td>Peak-day NMBE</td><td>+5.8962%</td><td>+2.5183%</td><td>Peak underprediction bias fell.</td></tr>
+              <tr><td>Overall CV(RMSE)</td><td>16.2089%</td><td>17.1618%</td><td>Overall normalized error worsened.</td></tr>
+              <tr><td>Peak-day CV(RMSE)</td><td>13.9484%</td><td>13.1978%</td><td>Peak normalized error improved.</td></tr>
+              <tr><td>Overall MAE</td><td>7.2308 kWh</td><td>8.1841 kWh</td><td>About 13.2% higher at the median.</td></tr>
+              <tr><td>Peak-day MAE</td><td>8.0032 kWh</td><td>8.0383 kWh</td><td>Essentially unchanged; +0.75% median change.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart">
+          <div class="chart-title">The central Ridge trade-off</div>
+          <p class="chart-note">Bar length represents absolute NMBE. Orange is day matching; green is Ridge.</p>
+          <div class="bar-row"><span>Overall baseline</span><div class="track"><div class="fill amber" style="--v:44"></div></div><b>−1.40%</b></div>
+          <div class="bar-row"><span>Overall Ridge</span><div class="track"><div class="fill" style="--v:100"></div></div><b>−3.21%</b></div>
+          <div class="bar-row"><span>Peak baseline</span><div class="track"><div class="fill amber" style="--v:100"></div></div><b>+5.90%</b></div>
+          <div class="bar-row"><span>Peak Ridge</span><div class="track"><div class="fill" style="--v:43"></div></div><b>+2.52%</b></div>
+          <div class="legend"><span><i style="background:var(--amber)"></i>Ten-day baseline</span><span><i style="background:var(--green)"></i>Ridge</span></div>
+        </div>
+        <p>Median peak NMBE fell by <strong>2.4305 percentage points</strong>. Among 1,237 buildings with positive benchmark peak bias, Ridge reduced NMBE for 917, or 74.1%. However, this bias gain did not produce a meaningful peak MAE gain and came with worse overall bias and MAE.</p>
+        <p>The selected training weight was 1 for 891 buildings, 3 for 242, and 10 for 156. Most selected models were therefore not peak-weighted at all. <code>Moose_education_Leland</code> worsened from +11.3570% to +25.0688% peak NMBE. <code>Moose_education_Florence</code> moved from +9.0512% to −1.9666%, but peak MAE increased from 41.44 to 70.10 kWh.</p>
+        <p><strong>Lesson and decision.</strong> Ridge partially supported the narrow hypothesis that peak bias can be reduced, but failed the broader requirement to preserve full-period accuracy. The leakage-safe pipeline was kept; Ridge was not promoted as the final model. The next candidates should be nonlinear and quantile models evaluated across multiple blocked 2016 folds.</p>
+      </div>
+    </section>
+
+    <section id="options">
+      <div class="kicker">The design space</div>
+      <h2>Options were documented before choosing a winner</h2>
+      <p>The options document separates what could reasonably be tried from what has already been selected. This matters because silently changing the feature set, peak definition, or validation objective after seeing results would turn research design into outcome chasing.</p>
+
+      <div class="grid three">
+        <div class="card">
+          <h3>Feature families</h3>
+          <p>Calendar and lagged load; forecast-available weather; building and site metadata; legal prediction-time peak-risk indicators.</p>
+        </div>
+        <div class="card">
+          <h3>Model families</h3>
+          <p>Ridge; histogram gradient boosting or LightGBM; quantile boosting; a small MLP; published TOWT and mean/weighted GBM comparators.</p>
+        </div>
+        <div class="card">
+          <h3>Peak mechanisms</h3>
+          <p>High-hour weighting; peak-day sampling or weighting; upper-quantile loss; interactions with legal pre-event risk signals.</p>
+        </div>
+      </div>
+
+      <h3>Why Ridge came first</h3>
+      <p>Ridge is fast, transparent, and easy to fit per building. It makes feature leakage and temporal splitting easier to inspect than a complex ensemble. Its purpose was to test the entire modeling pipeline cheaply: legal features, fold-specific thresholds, constrained tuning, fair day-matching comparison, exclusions, artifacts, and tracking. A weak Ridge result is still useful if it proves that machinery works.</p>
+
+      <h3>Why weather was excluded from the first candidate</h3>
+      <p>BDG2 provides observed weather. The project does not have archived forecasts showing what an operator would actually have known at the prediction cutoff. Lagged weather is legal, but event-window observed weather is future information in a strict operational track. Weather can later enter through a versioned forecast source or be shown in a clearly labeled perfect-forecast sensitivity analysis.</p>
+
+      <h3>Why nonlinear and quantile models are next</h3>
+      <p>Building load responds nonlinearly to heat, occupancy, schedule, and recent state. Gradient boosting can represent thresholds and interactions that Ridge cannot. Quantile loss directly estimates an upper conditional outcome rather than the conditional mean, which may reduce peak underprediction. The danger is systematic overprediction, so any gain must be constrained and reported beside ordinary-day MAE.</p>
+
+      <div class="callout">
+        <strong>Invariant boundary.</strong> Actual event-window load may define a retrospective training weight or evaluation stratum inside the development period. It may never become a feature supplied to the model for that event.
+      </div>
+    </section>
+
+    <section id="tests">
+      <div class="kicker">Engineering evidence</div>
+      <h2>What the 28 tests protect</h2>
+      <p>The current suite is not just checking syntax. Its most important job is to make information leakage and metric-sign mistakes difficult to introduce.</p>
+      <div class="grid two">
+        <div class="card">
+          <h3>Day-matching tests</h3>
+          <ul class="checklist">
+            <li>Averages the same hours from ten earlier weekdays.</li>
+            <li>Target and future perturbations cannot alter predictions.</li>
+            <li>Weekends never enter the candidate set.</li>
+            <li>Incomplete candidate days are skipped deterministically.</li>
+            <li>Insufficient history and duplicate timestamps fail clearly.</li>
+            <li>Efficient fleet predictions match single-day predictions.</li>
+            <li>Incomplete targets and non-hourly source days are rejected.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Peak-aware model tests</h3>
+          <ul class="checklist">
+            <li>Changing target-day load cannot change target-day features.</li>
+            <li>Top daily maxima use deterministic date tie-breaking.</li>
+            <li>Higher peak weights move a controlled fit toward high training loads.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Metric tests</h3>
+          <ul class="checklist">
+            <li>Underprediction produces positive NMBE.</li>
+            <li>NMBE, CV(RMSE), and MAE match hand calculations.</li>
+            <li>Empty, mismatched, non-finite, and zero-denominator inputs are rejected.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Tracking and acquisition tests</h3>
+          <ul class="checklist">
+            <li>MLflow receives parameters, metrics, tags, and artifacts.</li>
+            <li>Required-file extraction is idempotent and preserves existing files.</li>
+            <li>A Git LFS pointer is rejected instead of mistaken for real data.</li>
+          </ul>
+        </div>
+      </div>
+      <p>The smoke run completed with 22 tests passing, the fleet run with 25, and the Ridge run with 28. A third-party SQLAlchemy deprecation warning appeared through MLflow; it did not fail the suite.</p>
+    </section>
+
+    <section id="path-two">
+      <div class="kicker">The proposal commitment</div>
+      <h2>Path two: develop everything in 2016, then evaluate once</h2>
+      <p>The adopted interpretation of the proposal is sequential. First establish conventional baselines. Then build and tune peak-aware candidates entirely in the 2016 development period. Next freeze the event rule, windows, eligibility, features, model family, hyperparameters, and analysis. Only then apply that frozen system to the 2017 test period.</p>
+      <div class="flow">
+        <div class="step"><b>Conventional floor</b><span>Day matching and published adjustments</span></div>
+        <div class="step"><b>2016 candidates</b><span>Blocked tuning and model comparison</span></div>
+        <div class="step"><b>Protocol freeze</b><span>Rules, manifests, code, exclusions</span></div>
+        <div class="step"><b>2017 once</b><span>No retuning after outcomes</span></div>
+      </div>
+      <p>The project is between stages two and three. The unadjusted conventional baseline exists, and one learned candidate has been tested. The protocol is still explicitly draft because important choices remain open. Accordingly, no 2017 model-performance metric has been computed.</p>
+      <p>The existing work maps cleanly to path two: the data audit established inputs; day matching created the conventional reference; the Ridge run tested the learned-model pipeline; its mixed result informed the next 2016-only candidates. None of these exploratory findings justifies opening the final holdout early.</p>
+    </section>
+
+    <section id="lessons">
+      <div class="kicker">Cumulative interpretation</div>
+      <h2>What has been learned at each stage</h2>
+      <ol>
+        <li><strong>Data audit:</strong> scale, missingness, and regime changes are not footnotes. They can dominate percentage rankings, so eligibility must be based on input quality rather than favorable errors.</li>
+        <li><strong>Data guide:</strong> a reproducible explanation of the inputs is part of the research system. It reduces accidental crashes and makes field meanings and leakage boundaries inspectable.</li>
+        <li><strong>Smoke test:</strong> one deterministic case is valuable for mechanics but cannot answer a scientific question about peak days.</li>
+        <li><strong>Fleet baseline:</strong> near-zero average fleet bias does not mean the baseline is uniformly fair. Summer, use-type, and building-level underprediction remain visible.</li>
+        <li><strong>Weighted Ridge:</strong> reducing signed peak bias is not enough. A model can do that by shifting predictions upward while worsening MAE and ordinary-day bias.</li>
+        <li><strong>Experiment tracking:</strong> null and mixed results are useful when the exact data, parameters, artifacts, and decision are preserved in both MLflow and the human-readable run record.</li>
+      </ol>
+      <div class="callout warn">
+        The strongest lesson is methodological: every peak-bias claim must be shown beside absolute error, ordinary-day performance, eligibility rules, and the exact information available at prediction time.
+      </div>
+    </section>
+
+    <section id="open-work">
+      <div class="kicker">What remains</div>
+      <h2>From an exploratory pipeline to a frozen experiment</h2>
+      <h3>1. Freeze the data contract</h3>
+      <ul>
+        <li>Set minimum 2016 coverage, maximum missing-gap, and imputation rules.</li>
+        <li>Audit site timezones, duplicate hours, and daylight-saving transitions.</li>
+        <li>Investigate Panther spring regime shifts and other discontinuities.</li>
+        <li>Create the canonical exclusion table before comparative ranking.</li>
+      </ul>
+      <h3>2. Complete conventional and event protocol choices</h3>
+      <ul>
+        <li>Reproduce and cite the published proxy-peak rule, threshold, ranking period, and tie handling.</li>
+        <li>Select the primary local-clock event window and operational prediction cutoff.</li>
+        <li>Version the holiday calendar and reproduce the exact morning-adjustment formula and clipping bounds.</li>
+        <li>Add TOWT or weather-matching comparators where the information contract permits them.</li>
+      </ul>
+      <h3>3. Test nonlinear peak-aware candidates inside 2016</h3>
+      <ul>
+        <li>Fit mean, peak-weighted, and quantile gradient boosting.</li>
+        <li>Replace the one exploratory split with multiple expanding blocked folds.</li>
+        <li>Compare per-building and pooled models, with metadata only where it is useful and known in advance.</li>
+        <li>Use paired building-level bootstrap intervals and retain the ordinary-day error constraint.</li>
+      </ul>
+      <h3>4. Freeze, then run 2017 once</h3>
+      <p>After every open protocol item has a dated, citation-backed answer, freeze code, configuration, event manifests, exclusions, and hyperparameters. The final run should apply that frozen pipeline without retuning, record all failures, and treat a null result as valid.</p>
+    </section>
+
+    <section id="assessment">
+      <div class="kicker">Current judgment</div>
+      <h2>The project is on track, but not ready for a final claim</h2>
+      <p class="lead">The foundation is stronger than a typical early research prototype: the data is acquired and documented, the conventional comparator is leakage-tested, the whole 2016 fleet has been characterized, a learned-model pipeline has run end to end, and every result is linked across MLflow and immutable Markdown.</p>
+      <div class="grid three">
+        <div class="card">
+          <h3>Scientific risk</h3>
+          <p>Bias can appear to improve because predictions are shifted upward. NMBE must never stand alone without MAE, ordinary days, and uncertainty.</p>
+        </div>
+        <div class="card">
+          <h3>Data risk</h3>
+          <p>Near-zero loads, missing periods, regime changes, local time, and DST can create false “wins” unless eligibility is frozen first.</p>
+        </div>
+        <div class="card">
+          <h3>Protocol risk</h3>
+          <p>Event windows, peak labels, holidays, adjustment, and cutoffs remain open. Choosing them after comparisons would weaken the paper.</p>
+        </div>
+      </div>
+      <p>The Ridge result should be treated as a successful pipeline test and an unsuccessful final candidate. That is healthy progress: it shows the evaluation can reject a model that improves one headline number while worsening broader performance. The main work now is not to rescue Ridge, but to resolve the protocol and compare nonlinear mean, weighted, and quantile objectives fairly across multiple 2016 folds.</p>
+      <div class="callout risk">
+        <strong>Bottom line.</strong> Peak-day median NMBE improved from +5.8962% to +2.5183%, but overall median NMBE worsened from −1.4005% to −3.2091% and overall MAE increased. The project has evidence of a real trade-off—not yet evidence of a superior peak-aware baseline.
+      </div>
+      <p>Preserving the 2017 performance holdout is still the right choice. The next credible milestone is a protocol-frozen 2016 comparison of conventional, nonlinear mean, weighted, and quantile models. Only after that comparison produces a predeclared selection should the final 2017 performance evaluation begin.</p>
+      <p class="fine">This document summarizes the tracked evidence available on 29 November 2026. MLflow remains the machine-readable source of truth; immutable experiment records remain the decision trail.</p>
+    </section>
+  </article>
+</div>
+
+<footer>Peak-aware demand-response baselines · Continuous project tutorial · Self-contained HTML</footer>
+
+<script>
+  (() => {
+    const progress = document.getElementById("reading-progress");
+    const links = [...document.querySelectorAll(".toc a")];
+    const sections = links
+      .map(link => document.querySelector(link.getAttribute("href")))
+      .filter(Boolean);
+
+    function update() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.width = `${max > 0 ? (scrollY / max) * 100 : 0}%`;
+      let active = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 130) active = section;
+      }
+      links.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${active.id}`);
+      });
+    }
+
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    update();
+  })();
+</script>
+</body>
+</html>

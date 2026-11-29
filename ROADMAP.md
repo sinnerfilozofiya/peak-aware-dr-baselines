@@ -19,6 +19,10 @@ marked **choose** list viable options; they are not silently resolved by code.
 - [x] Implement the unadjusted ten-prior-weekday baseline.
 - [x] Run the ten-prior-weekday baseline across all 2016 electricity buildings.
 - [x] Fit and compare the first 2016-only peak-aware candidate: weighted Ridge.
+- [x] Freeze the course project's primary peak-day and 13:00–16:00 peak-window
+  endpoint as `peak-window-v1.0`.
+- [x] Run one fixed peak-weighted histogram gradient-boosting candidate under
+  the frozen endpoint; retain it as a pipeline check, not the selected model.
 - [ ] Freeze the evaluation protocol.
 - [ ] Fit and compare nonlinear and quantile peak-aware models.
 - [ ] Run the first and only frozen 2017 performance evaluation.
@@ -74,7 +78,8 @@ in its immutable run record.
 
 ## Stage 3 — Proxy events and leakage contract
 
-- [ ] Reproduce and cite the published proxy-peak selection rule.
+- [x] Freeze and cite one course-project proxy-peak selection rule and primary
+  window in `docs/peak-window-protocol.md`.
 - [ ] Write event manifests before calculating comparative errors.
 - [ ] Record the prediction cutoff and latest allowable timestamp for every
   feature.
@@ -84,18 +89,21 @@ in its immutable run record.
 
 **Choose and pre-register**
 
-1. Primary window: 10:00–18:00, 12:00–18:00, or 13:00–16:00 local time.
-2. Sensitivity windows: the remaining proposal windows or none.
-3. Prediction cutoff: immediately before the window or an earlier operational
-   cutoff.
-4. Peak-day rule: exact paper threshold/ranking and tie handling.
+1. **Fixed:** primary window is 13:00–16:00 in the BDG2 source local clock.
+2. **Fixed:** prediction cutoff is 00:00 at the start of the target day.
+3. **Fixed:** proxy peaks are the top `ceil(10%)` eligible weekday daily
+   maxima within each block, with earlier-date tie-breaking.
+4. Sensitivity windows: the remaining proposal windows or none.
 
 ## Stage 4 — Peak-aware models
 
 - [x] Build a tested prediction-time-safe calendar and lag-load feature table.
 - [x] Fit per-building weighted Ridge as a transparent first candidate.
 - [x] Complete one train/validation/evaluation split entirely within 2016.
-- [ ] Fit mean histogram gradient boosting as the learned reference.
+- [x] Fit one fixed peak-weighted histogram gradient-boosting candidate as the
+  first nonlinear course-project run.
+- [ ] Tune mean histogram gradient boosting as the learned reference across
+  multiple blocked folds.
 - [ ] Fit quantile boosting with pinball loss.
 - [ ] Fit a peak-weighted mean model comparable to GBMTe50.
 - [ ] Add a small MLP only if it answers the loss-versus-architecture question.

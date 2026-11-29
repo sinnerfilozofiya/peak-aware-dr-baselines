@@ -2,7 +2,10 @@
 
 # Peak-Aware Demand-Response Baselines
 
-**Leakage-audited demand-response baseline research on public building data**
+**A leakage-audited master's machine learning course project on public
+building data**
+
+[![Open project presentation](https://img.shields.io/badge/Open-Project%20Presentation-6C4DF6?style=for-the-badge)](https://sinnerfilozofiya.github.io/peak-aware-dr-baselines/)
 
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![Tests passing](https://img.shields.io/badge/tests-passing-2E7D32)
@@ -14,6 +17,7 @@
 
 <p align="center">
   <a href="#roadmap">Roadmap</a> ·
+  <a href="#course-deliverables">Course Deliverables</a> ·
   <a href="#dataset">Dataset</a> ·
   <a href="#protocol-summary">Protocol</a> ·
   <a href="#environment-and-checks">Environment</a> ·
@@ -35,8 +39,11 @@ strict information-availability contract remains the empirical gap addressed
 here.
 
 > [!IMPORTANT]
-> **Project status: early implementation.** The protocol is explicitly **not
-> frozen**; no confirmatory result should be produced yet.
+> **Course-project status: active 2016 model development.** The primary
+> peak-window endpoint is frozen as
+> [`peak-window-v1.0`](docs/peak-window-protocol.md), but the broader protocol
+> is explicitly **not frozen**; no confirmatory or 2017 result should be
+> produced yet.
 
 ## Roadmap
 
@@ -46,14 +53,15 @@ here.
   overview, and interactive data guide.
 - [x] Tested NMBE, CV(RMSE), and MAE metrics plus the leakage-safe
   ten-prior-weekday baseline core.
-- [x] First deterministic 2016 mechanics run, recorded in both MLflow and
-  an immutable Markdown run record.
+- [x] Fleet-wide 2016 day matching, peak-weighted Ridge, and one fixed
+  nonlinear histogram gradient-boosting comparison, each recorded in MLflow
+  and an immutable Markdown run record.
 
 ### In progress
 
-- [ ] Resolve eligibility, event-window, prediction-cutoff,
-  holiday, DST, and morning-adjustment choices; then compare conventional and
-  peak-aware methods inside 2016.
+- [ ] Resolve eligibility, holiday, DST, and morning-adjustment choices, then
+  compare tuned mean, weighted, and quantile nonlinear methods across multiple
+  blocked 2016 folds.
 
 ### Planned
 
@@ -62,6 +70,21 @@ here.
 
 > See the [full roadmap](ROADMAP.md) for detailed tasks, decision options, and
 > completion criteria.
+
+## Course deliverables
+
+| Deliverable | Format |
+|---|---|
+| [IEEE progress report](paper/progress-report-ieee.pdf) | Submission-ready PDF |
+| [IEEE report source](paper/progress-report-ieee.tex) | Reproducible LaTeX source |
+| [Extended progress report](paper/progress-report.md) | Detailed Markdown draft |
+| [Project presentation](presentation.html) | Self-contained interactive HTML |
+| [Hosted presentation](https://sinnerfilozofiya.github.io/peak-aware-dr-baselines/) | GitHub Pages website |
+
+The report links back to the
+[public GitHub repository](https://github.com/sinnerfilozofiya/peak-aware-dr-baselines)
+and distinguishes exploratory 2016 development results from the untouched 2017
+final evaluation.
 
 ## Repository layout
 
@@ -121,6 +144,11 @@ NMBE (%) = 100 × sum(actual - prediction) / sum(actual)
 > Observed event-window weather is excluded from the leakage-strict primary
 > track. Any perfect-forecast sensitivity track must be labeled explicitly.
 
+The course project's single primary endpoint is
+[`peak-window-v1.0`](docs/peak-window-protocol.md): top-decile eligible weekday
+daily maxima, evaluated over 13:00–16:00 in the BDG2 source local clock using
+per-building metrics.
+
 See [the protocol](docs/protocol.md) for the open decisions that currently
 block model evaluation.
 
@@ -167,6 +195,12 @@ source of truth. The canonical machine-readable mapping will live in
 manifest rather than copy metrics by hand. Runs record the Git commit, dataset
 identity, protocol version, cutoff, event window, assumptions, dates,
 exclusions, seed, hyperparameters, validation results, metrics, and artifacts.
+
+The latest exploratory nonlinear run evaluated 1,286 buildings under
+`peak-window-v1.0`. Median peak-window NMBE was +7.704% for day matching,
++4.239% for Ridge, and +5.979% for fixed peak-weighted histogram gradient
+boosting. Histogram boosting did not advance because its median peak MAE
+(10.263 kWh) exceeded both day matching (9.781 kWh) and Ridge (9.068 kWh).
 
 ## Reproducibility limitations
 

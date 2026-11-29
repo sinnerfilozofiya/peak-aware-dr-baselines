@@ -1,0 +1,378 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{url}
+
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+
+\graphicspath{{../reports/figures/}}
+\hypersetup{
+  pdftitle={Peak-Aware Demand-Response Baselines: Progress Report},
+  pdfauthor={Sina Bagherzadeh Khiavi},
+  pdfsubject={Master's Machine Learning Course Project}
+}
+
+\title{Peak-Aware Demand-Response Baselines:\\
+A Leakage-Audited 2016 Development Study}
+
+\author{
+\IEEEauthorblockN{Sina Bagherzadeh Khiavi}
+\IEEEauthorblockA{
+Master's Machine Learning Course Project\\
+Student No.\ N26120261\\
+\href{https://github.com/sinnerfilozofiya/peak-aware-dr-baselines}
+{github.com/sinnerfilozofiya/peak-aware-dr-baselines}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Demand-response baselines estimate the electricity a building would have used
+without curtailment. Conventional recent-day averages can underpredict this
+counterfactual on high-load afternoons, directly affecting estimated load
+reduction. This progress report develops a leakage-audited comparison on
+Building Data Genome Project 2 (BDG2) non-residential meters. Development,
+model selection, and blocked evaluation use 2016 only; no 2017 model
+performance has been inspected. A ten-prior-weekday baseline was evaluated on
+1,530 buildings. Peak-weighted Ridge reduced median retrospective peak-day
+normalized mean bias error (NMBE) from 5.896\% to 2.518\%, but left peak mean
+absolute error (MAE) essentially unchanged and worsened overall bias. Under a
+subsequently frozen 13:00--16:00 endpoint, fixed peak-weighted histogram
+gradient boosting achieved 5.979\% median peak-window NMBE, compared with
+7.704\% for day matching and 4.239\% for Ridge, while producing the largest
+peak MAE. The nonlinear result indicates that model flexibility alone does not
+solve the bias--absolute-error trade-off. The current evidence supports the
+pipeline and motivates temporally blocked tuning of mean, weighted, and
+quantile boosting before the single held-out 2017 evaluation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+demand response, customer baseline load, gradient boosting, Ridge regression,
+time-series validation, data leakage, building energy
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Demand response rewards a reduction in electricity use during periods of grid
+stress. The reduction is not directly observable because the counterfactual
+load---what the same building would have consumed without an event---is
+missing. A baseline estimates that counterfactual. If the estimate is too low
+on a peak afternoon, the resulting calculation understates the delivered
+reduction even when ordinary-day forecast error appears acceptable.
+
+Operational baselines commonly average loads from recent comparable days and
+optionally apply same-day or weather adjustments. Granderson \emph{et al.}
+reported systematic commercial-building peak-window underprediction and
+identified machine learning and quantile regression as promising extensions
+\cite{granderson2021}. A later study compared hourly mean and high-load-weighted
+gradient boosting, but its year-round objective does not directly answer the
+peak-window settlement question \cite{granderson2023}. Annual measurement and
+verification studies likewise show strong gradient-boosting accuracy without
+establishing peak-window bias performance \cite{touzani2018}.
+
+This master's course project asks:
+\emph{Can a model trained to care about high-load conditions reduce peak-day
+baseline underprediction without future-data leakage or unacceptable
+ordinary-day error?} The intended contribution is a public, reproducible
+comparison under one prediction-time information contract, not another annual
+forecasting leaderboard.
+
+\section{Data and Information Contract}
+
+\subsection{BDG2}
+
+BDG2 contains hourly 2016--2017 measurements and metadata for 1,636
+non-residential buildings at 19 sites \cite{miller2020}. This project uses
+1,578 cleaned electricity series, building-use metadata, and site context.
+The source contains 17,544 hourly timestamps. The initial audit found 6.190\%
+missing electricity cells in 2016 and 24.642\% missing numeric weather cells.
+Building scales span orders of magnitude, and several meters contain near-zero
+periods or apparent operational regime changes.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]
+  {bdg2_2016_month_hour_heatmap_20261128T192200Z-data-overview.png}
+  \caption{Fleet-normalized 2016 load by month and hour. The heterogeneous
+  seasonal and intraday structure motivates building-level evaluation.
+  Source: tracked MLflow data-overview run.}
+  \label{fig:heatmap}
+\end{figure}
+
+\subsection{Development and Holdout}
+
+All data understanding, model fitting, hyperparameter selection, and error
+evaluation reported here use 2016. The model scripts read exactly the first
+8,784 rows and assert that they end at 2016-12-31 23:00. An early descriptive
+audit accessed 2017 timestamps and aggregate quality counts, but 2017 has never
+been used to train, tune, select, or evaluate a model. Final 2017 performance
+remains blocked until the broader protocol and selected pipeline are frozen.
+
+The leakage-strict track permits calendar features and historical load
+available by the prediction cutoff. Event-window load is an evaluation target,
+never a feature. Observed event-window BDG2 weather is excluded because it is
+not an archived forecast known at prediction time.
+
+\section{Frozen Primary Endpoint}
+
+The course project freezes its primary endpoint as
+\texttt{peak-window-v1.0}. For each building and evaluation block, eligible
+days are complete weekdays. Days are ranked by their maximum observed hourly
+load, and the top $\lceil 10\% \rceil$ are retrospective proxy peak days;
+equal scores are resolved by earlier date. The primary local-clock window is
+13:00 inclusive to 16:00 exclusive, comprising the observations at 13:00,
+14:00, and 15:00. The prediction cutoff is 00:00 at the start of the target
+day, so every load-derived feature is shifted by at least 24 hours.
+
+For observed load $y_i$ and baseline $\hat{y}_i$ in the registered window,
+\begin{equation}
+  \mathrm{NMBE}(\%) =
+  100\frac{\sum_i(y_i-\hat{y}_i)}{\sum_i y_i}.
+  \label{eq:nmbe}
+\end{equation}
+Positive NMBE means underprediction. CV(RMSE) and MAE are secondary metrics.
+Metrics are calculated per building before fleet summaries; a reduction in
+signed bias is not considered a success if absolute or ordinary-day error
+deteriorates materially.
+
+\section{Methods}
+
+\subsection{Ten-Prior-Weekday Baseline}
+
+For each target weekday and hour, day matching averages the same clock hour
+from the ten most recent complete prior weekdays. Weekends are excluded,
+incomplete candidate days are skipped deterministically, and every candidate
+date is retained as an artifact. Holidays are currently retained because a
+versioned calendar has not yet been selected. Morning adjustment is not yet
+implemented. This method has no learned features, training loss, or sample
+weights.
+
+\subsection{Peak-Weighted Ridge}
+
+The first learned candidate fits one standardized Ridge model per building.
+Its 11 legal features are sine/cosine encodings of hour, weekday, and day of
+year; 24-, 48-, and 168-hour load lags; and 24-hour and seven-day means shifted
+by at least 24 hours. Hours at or above the training-fold 90th percentile
+receive a candidate sample weight. Ridge regularization
+$\alpha\in\{0.1,1,10\}$ and peak weight $w\in\{1,3,10\}$ are selected per
+building using July--August after January--June training. The selected model is
+refitted through August and evaluated in September--December.
+
+\subsection{Peak-Weighted Histogram Gradient Boosting}
+
+The nonlinear candidate uses the identical 11 features, finite training rows,
+90th-percentile threshold, weighted squared-error mechanism, and evaluation
+set as Ridge. It uses a fixed configuration: learning rate 0.05, 60 boosting
+iterations, 15 leaves, minimum leaf size 40, L2 regularization 1, sample weight
+3 above the threshold, and no early stopping. This is a pipeline check rather
+than a tuned model-family comparison.
+
+\section{Results}
+
+\subsection{Fleet Day Matching}
+
+The conventional fleet run attempted all 1,578 electricity buildings and
+evaluated 1,530. Thirty-five lacked sufficient complete weekday history and 13
+had zero actual-load denominators. Mean and median building NMBE were
+$-0.259\%$ and $-0.289\%$, respectively; median CV(RMSE) was 17.409\% and
+median MAE was 6.817 kWh. Summer median NMBE shifted to $+0.980\%$, showing
+that near-zero fleet bias can hide seasonal underprediction.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]
+  {ten_day_fleet_diagnostics_20261128T203830Z-ten-day-fleet.png}
+  \caption{Seasonal bias and diagnostic failure cases for the 2016
+  ten-prior-weekday fleet baseline. Extreme percentage errors at tiny loads
+  require scale-aware eligibility rules.}
+  \label{fig:fleet}
+\end{figure}
+
+\subsection{Ridge: Useful Benchmark, Not Winner}
+
+The original Ridge experiment evaluated 1,289 buildings using provisional
+top-decile full-day peak labels. Median peak-day NMBE fell from 5.896\% for day
+matching to 2.518\% for Ridge, a median per-building reduction of 2.430
+percentage points. Peak MAE, however, changed from 8.003 to 8.038 kWh. Overall
+median NMBE worsened from $-1.400\%$ to $-3.209\%$, and overall MAE increased.
+Ridge therefore demonstrates that peak bias can move without a corresponding
+absolute-error gain; it remains a benchmark rather than a selected model.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]
+  {peak_weighted_ridge_comparison_20261128T205020Z-peak-ridge.png}
+  \caption{Blocked-2016 Ridge comparison. Signed peak bias improves while
+  broader bias and MAE deteriorate. The result uses the earlier provisional
+  full-day peak label and is distinct from the frozen-window comparison.}
+  \label{fig:ridge}
+\end{figure}
+
+\subsection{Nonlinear Comparison Under the Frozen Window}
+
+The common frozen-window comparison retained 1,286 buildings. Two excluded
+buildings had zero actual peak-window denominators, and one had fewer than 500
+finite pre-September training hours. Table~\ref{tab:frozen} reports
+building-level medians.
+
+\begin{table}[t]
+\caption{Frozen 13:00--16:00 Comparison on 1,286 Buildings}
+\label{tab:frozen}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Metric & Day match & Ridge & Hist.\ GB \\
+\midrule
+Peak NMBE (\%) & 7.704 & \textbf{4.239} & 5.979 \\
+Peak CV(RMSE) (\%) & 12.663 & \textbf{11.489} & 12.539 \\
+Peak MAE (kWh) & 9.781 & \textbf{9.068} & 10.263 \\
+Overall NMBE (\%) & $-1.402$ & $-3.213$ & $-3.642$ \\
+Overall MAE (kWh) & \textbf{7.269} & 8.192 & 8.909 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Histogram boosting reduced median peak-window NMBE by 1.190 points relative to
+day matching but trailed Ridge by 1.605 points. It had lower raw peak NMBE than
+day matching for 754 buildings and lower raw NMBE than Ridge for 455, while
+producing the highest median peak MAE. The fixed nonlinear configuration is
+not promoted.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]
+  {peak_weighted_hgb_comparison_20261129T132212Z-peak-hgb.png}
+  \caption{Frozen-window comparison for the first nonlinear candidate.
+  Histogram boosting improves signed bias over day matching but trails Ridge
+  and does not improve absolute peak error.}
+  \label{fig:hgb}
+\end{figure}
+
+\section{Diagnostic Analysis}
+
+The nonlinear deficit is not explained by a feature or leakage mismatch. Both
+learned models use the same features, rows, threshold formula, target windows,
+and 2016-only information. The important asymmetry is model selection: Ridge
+has per-building validation-selected $\alpha$ and peak weight, whereas
+histogram boosting uses one conservative configuration for every building.
+Among the 1,286 common buildings, Ridge selected weight 1 for 888, weight 3 for
+242, and weight 10 for 156; forcing weight 3 therefore disagrees with the
+validated Ridge setting for most buildings.
+
+The artifacts contain no boosting train-versus-validation losses because no
+boosting validation stage or early stopping was used. Classic overfitting
+cannot therefore be diagnosed. The error pattern instead suggests prediction
+compression: boosting overpredicts ordinary periods more than Ridge while
+underpredicting peak windows more. Across buildings, boosting had lower peak
+MAE than Ridge in 478 cases (37.2\%), NMBE closer to zero in 451 (35.1\%), and
+both improvements in 355 (27.6\%). Across 9,695 proxy events, boosting won on
+MAE in 40.5\% of cases and had a 0.606 kWh median event-level MAE penalty.
+
+The weakness appears across load-scale quartiles and major building types,
+although its absolute MAE cost is largest in the highest-load quartile.
+Several regime-shift cases produce severe peak underprediction. Histogram
+trees do not naturally extrapolate linearly beyond represented feature
+regions, while Ridge can continue responding to large lag values. Conversely,
+the bounded tree response protects a minority of buildings from catastrophic
+linear extrapolation. These observations reject only the fixed configuration,
+not the nonlinear model family.
+
+\section{Reproducibility}
+
+Six completed runs are linked across immutable Markdown records and MLflow:
+data overview, data guide, day-matching smoke test, fleet day matching,
+peak-weighted Ridge, and peak-weighted histogram boosting. The latest nonlinear
+run ID is \texttt{20261129T132212Z-peak-hgb}; its MLflow ID is
+\texttt{0cd710ec6efe4c9c888e49d70f41da59}. Parameters, source snapshots,
+exclusions, figures, detailed tables, and decisions are retained. The complete
+suite has 32 passing tests covering metric signs, invalid inputs, strict
+temporal ordering, future-load perturbation, candidate selection,
+deterministic peak labels, nonlinear determinism, acquisition, and MLflow
+logging.
+
+The complete source, protocol, run records, and companion presentation are
+available at
+\url{https://github.com/sinnerfilozofiya/peak-aware-dr-baselines}.
+
+\section{Limitations and Next Work}
+
+The broader protocol remains draft. Final scale, coverage, missing-gap,
+timezone, DST, holiday, and ordinary-day sampling rules are not frozen.
+Morning-adjusted day matching, weather matching, and TOWT have not been
+reproduced. The nonlinear comparison uses one blocked split and one untuned
+configuration; no paired bootstrap interval has been calculated. BDG2 proxy
+peaks are not dispatched demand-response events, and observed weather is not
+an operational forecast.
+
+The immediate next experiment should tune histogram boosting on explicit
+July--August temporal validation under the frozen endpoint. A small grid should
+include peak weights $\{1,3,10\}$, iteration counts $\{60,150,300\}$, and 15 or
+31 leaves. Selection should minimize 13:00--16:00 validation MAE while keeping
+ordinary-window MAE within a predeclared tolerance of the best unweighted
+configuration. Mean, weighted, and quantile objectives should then be compared
+across multiple blocked 2016 folds. Only after code, exclusions, events, and
+hyperparameters are frozen should the pipeline be applied once to 2017 without
+retuning.
+
+\section{Conclusion}
+
+The project has advanced from repository setup to a reproducible comparative
+pipeline. Day matching exposes seasonal and building-level underprediction
+despite near-zero fleet-average bias. Ridge reduces signed peak bias but not
+peak MAE and worsens overall bias. Fixed histogram boosting improves bias over
+day matching but trails Ridge and raises absolute error. The current result is
+therefore methodological rather than a model victory: a credible peak-aware
+baseline must improve high-load bias without purchasing that improvement
+through ordinary-day overprediction or higher MAE.
+
+\begin{thebibliography}{00}
+
+\bibitem{granderson2021}
+J. Granderson, M. Sharma, E. Crowe, D. Jump, S. Fernandes, S. Touzani, and
+D. Johnson, ``Assessment of model-based peak electric consumption prediction
+for commercial buildings,'' \emph{Energy and Buildings}, vol. 245,
+Art. no. 111031, 2021.
+
+\bibitem{granderson2023}
+J. Granderson, S. Fernandes, E. Crowe, M. Sharma, D. Jump, and D. Johnson,
+``Accuracy of hourly energy predictions for demand flexibility applications,''
+\emph{Energy and Buildings}, vol. 295, Art. no. 113297, 2023.
+
+\bibitem{touzani2018}
+S. Touzani, J. Granderson, and S. Fernandes, ``Gradient boosting machine for
+modeling the energy consumption of commercial buildings,'' \emph{Energy and
+Buildings}, vol. 158, pp. 1533--1543, 2018.
+
+\bibitem{miller2020}
+C. Miller \emph{et al.}, ``The Building Data Genome Project 2, energy meter
+data from the ASHRAE Great Energy Predictor III competition,'' \emph{Scientific
+Data}, vol. 7, Art. no. 368, 2020.
+
+\bibitem{mathieu2011}
+J. L. Mathieu, P. N. Price, S. Kiliccote, and M. A. Piette, ``Quantifying
+changes in building electricity use, with application to demand response,''
+\emph{IEEE Trans. Smart Grid}, vol. 2, no. 3, pp. 507--518, 2011.
+
+\bibitem{coughlin2009}
+K. Coughlin, M. A. Piette, C. Goldman, and S. Kiliccote, ``Statistical
+analysis of baseline load models for non-residential buildings,'' \emph{Energy
+and Buildings}, vol. 41, no. 4, pp. 374--381, 2009.
+
+\bibitem{malhotra2024}
+Y. Malhotra, B. Polly, J. MacDonald, and J. D. Clark, ``Review of data-driven
+models for quantifying load shed by non-residential buildings in the United
+States,'' \emph{Renewable and Sustainable Energy Reviews}, vol. 206,
+Art. no. 114870, 2024.
+
+\end{thebibliography}
+
+\end{document}
