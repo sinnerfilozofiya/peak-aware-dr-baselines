@@ -1,10 +1,11 @@
 # Peak-Aware Demand-Response Baselines
 
-## Master's Machine Learning Course Project — Progress Report
+## AIE683 Master's Machine Learning Course Project — Progress Report
 
-**Student:** Sina Bagherzadeh Khiavi  
-**Student number:** N26120261  
-**Status date:** 29 November 2026  
+**Course:** AIE683<br>
+**Student:** Sina Bagherzadeh Khiavi<br>
+**Student number:** N26120261<br>
+**Status date:** 1 December 2026<br>
 **Project status:** Exploratory development in 2016; final 2017 performance
 evaluation remains blocked.
 
@@ -46,14 +47,6 @@ system stress. The reduction cannot be measured directly because the building
 cannot simultaneously participate and reveal what it would have consumed
 without participating. A baseline estimates this missing counterfactual.
 
-Conventional operational methods often average loads from recent comparable
-days. These methods are transparent, but peak afternoons are unusual by
-definition. Weather, schedules, and changing building operation can make normal
-peak-period demand larger than the recent-day average. Prior work by Granderson
-et al. reported material underprediction by day-matching, weather-matching, and
-TOWT methods during commercial-building peak windows and called for machine
-learning and quantile approaches.
-
 The course-project question is:
 
 > Can a model trained to care about high-load conditions reduce baseline
@@ -65,7 +58,34 @@ a leakage-audited comparison in which all models receive only information
 available at prediction time, are assessed per building, and are evaluated on
 the hours that matter to the peak-period question.
 
-## 2. Dataset and development split
+## 2. Related work
+
+Operational baselines commonly select or average recent comparable days and
+optionally apply same-day or weather adjustments. Coughlin et al. analyzed
+statistical baseline models for non-residential buildings, while Mathieu et al.
+developed methods for quantifying changes in building electricity use for
+demand response. Wijaya et al. subsequently showed that signed baseline bias
+can matter more than aggregate accuracy for the economic outcomes of a
+residential demand-response program. Together, these studies motivate reporting
+signed NMBE alongside absolute error rather than declaring success from one
+metric.
+
+For commercial buildings, Granderson et al. documented systematic peak-window
+underprediction and identified machine learning and quantile regression as
+promising extensions. Their later demand-flexibility study compared hourly-mean
+and high-load-weighted gradient boosting. Touzani et al. also demonstrated
+strong annual measurement-and-verification accuracy from gradient boosting.
+These results support learned models, but year-round accuracy alone does not
+show that a model corrects peak-window bias without degrading ordinary periods.
+
+Malhotra et al.'s recent review places day matching, statistical regression,
+and modern machine learning within the wider load-shed quantification
+literature. It emphasizes that information availability and evaluation design
+are central to credible results. The gap addressed here is therefore a
+building-level, peak-window comparison on public data under one strict
+prediction-time contract, retaining both bias and absolute error.
+
+## 3. Dataset and development split
 
 The project uses Building Data Genome Project 2 (BDG2) version 1.0. The full
 dataset contains hourly 2016–2017 meter data and metadata for 1,636
@@ -91,7 +111,7 @@ The split is temporal:
 The model scripts explicitly read the first 8,784 hourly rows, assert that they
 span exactly 2016-01-01 00:00 through 2016-12-31 23:00, and do not read 2017.
 
-## 3. Frozen peak-window protocol
+## 4. Frozen peak-window protocol
 
 The primary endpoint is frozen as
 [`peak-window-v1.0`](../docs/peak-window-protocol.md). This freezes the
@@ -122,9 +142,9 @@ The NMBE convention is:
 Positive NMBE means that the baseline is too low. Negative NMBE means
 overprediction.
 
-## 4. Methods completed
+## 5. Methods completed
 
-### 4.1 Ten-prior-weekday day matching
+### 5.1 Ten-prior-weekday day matching
 
 For each target weekday and hour, the conventional baseline averages the same
 hour from the ten most recent complete prior weekdays. Weekends are excluded,
@@ -136,7 +156,7 @@ implemented.
 This method has no learned feature vector, training loss, or sample-weight
 formula. It is the transparent conventional comparator.
 
-### 4.2 Peak-weighted Ridge
+### 5.2 Peak-weighted Ridge
 
 The first learned candidate fits one Ridge model per building. It uses 11
 features:
@@ -153,7 +173,7 @@ receive a candidate sample weight. Ridge regularization
 July–August 2016 validation after training on January–June. The selected model
 was refitted through August and evaluated in September–December.
 
-### 4.3 Peak-weighted histogram gradient boosting
+### 5.3 Peak-weighted histogram gradient boosting
 
 The nonlinear candidate uses the same 11 features, the same 2016 refit and
 evaluation periods, and the same top-decile training-hour sample-weight
@@ -174,9 +194,9 @@ The fixed predeclared configuration was:
 This was intentionally a first nonlinear pipeline check, not a fully tuned
 model-family comparison.
 
-## 5. Results completed
+## 6. Results completed
 
-### 5.1 Conventional fleet baseline
+### 6.1 Conventional fleet baseline
 
 The fleet run attempted all 1,578 electricity buildings and evaluated 1,530.
 Forty-eight were excluded: 35 lacked sufficient complete weekday history and
@@ -194,7 +214,7 @@ The near-zero fleet bias hides important building and seasonal variation.
 Several raw worst percentages came from very small loads and are not credible
 model-selection targets without scale and coverage rules.
 
-### 5.2 Ridge headline
+### 6.2 Ridge headline
 
 The original Ridge experiment evaluated 1,289 buildings using provisional
 top-decile full-day peak labels. Its main headline was:
@@ -215,7 +235,7 @@ not promoted as the winning course-project model.
 These values come from the earlier provisional full-day peak-label experiment.
 They should not be confused with the later 13:00–16:00 frozen-window values.
 
-### 5.3 Nonlinear model under the frozen endpoint
+### 6.3 Nonlinear model under the frozen endpoint
 
 The tracked nonlinear run is
 [`20261129T132212Z-peak-hgb`](../experiments/runs/20261129T132212Z-peak-hgb/run.md),
@@ -242,7 +262,7 @@ Ridge for 455. Its median peak MAE was higher than both comparators.
 
 This fixed nonlinear configuration is not promoted.
 
-## 6. Why boosting trailed Ridge
+## 7. Why boosting trailed Ridge
 
 The deep-dive investigation found no feature-set or leakage explanation:
 
@@ -288,7 +308,7 @@ This does not prove that gradient boosting is intrinsically inferior. It shows
 that this fixed configuration was inferior to the validated Ridge benchmark.
 A fair model-family conclusion requires 2016-only blocked tuning.
 
-## 7. Reproducibility and course-project outputs
+## 8. Reproducibility and course-project outputs
 
 The repository currently has six complete MLflow-linked runs:
 
@@ -311,7 +331,7 @@ project from the research question through the current results, lessons, risks,
 and next steps. It is a companion teaching and progress artifact rather than a
 replacement for this report.
 
-## 8. What has been done
+## 9. What has been done
 
 - Downloaded and checksum-verified BDG2 v1.0.
 - Documented the cleaned electricity, metadata, and weather inputs.
@@ -328,7 +348,7 @@ replacement for this report.
 - Maintained MLflow, immutable run records, an experiment index, a roadmap, and
   a long-form presentation.
 
-## 9. What is still missing
+## 10. What is still missing
 
 The course project is not ready for a final scientific claim. The following
 work remains:
@@ -353,7 +373,7 @@ and more than one leaf configuration. Selection should minimize frozen
 peak-window MAE while keeping ordinary-window MAE within a predeclared
 tolerance of the best unweighted model.
 
-## 10. Current conclusion
+## 11. Current conclusion
 
 The project has progressed from setup to a reproducible comparative modeling
 pipeline. The conventional baseline exposes real seasonal and building-level
@@ -368,17 +388,39 @@ contains implemented methods, tracked experiments, mixed results, critical
 analysis, and a defensible next plan. It is not yet sufficient for the final
 paper claim or the 2017 holdout evaluation.
 
+## AI-use statement
+
+Cursor's AI coding assistant was used to help scaffold implementation and
+tests, identify candidate literature, and draft and edit report prose. The
+author selected the research question, protocol, models, and reported
+interpretation; checked numerical claims against source code, MLflow artifacts,
+and immutable run records; and verified citation metadata. The author accepts
+responsibility for the correctness of the submitted work.
+
 ## References
 
-1. J. Granderson et al., “Assessment of model-based peak electric consumption
+1. K. Coughlin, M. A. Piette, C. Goldman, and S. Kiliccote, “Statistical
+   analysis of baseline load models for non-residential buildings,” *Energy
+   and Buildings*, vol. 41, no. 4, pp. 374–381, 2009.
+2. J. L. Mathieu, P. N. Price, S. Kiliccote, and M. A. Piette, “Quantifying
+   changes in building electricity use, with application to demand response,”
+   *IEEE Transactions on Smart Grid*, vol. 2, no. 3, pp. 507–518, 2011.
+3. T. K. Wijaya, M. Vasirani, and K. Aberer, “When bias matters: An economic
+   assessment of demand response baselines for residential customers,” *IEEE
+   Transactions on Smart Grid*, vol. 5, no. 4, pp. 1755–1763, 2014.
+4. J. Granderson et al., “Assessment of model-based peak electric consumption
    prediction for commercial buildings,” *Energy and Buildings*, vol. 245,
    article 111031, 2021.
-2. J. Granderson et al., “Accuracy of hourly energy predictions for demand
+5. J. Granderson et al., “Accuracy of hourly energy predictions for demand
    flexibility applications,” *Energy and Buildings*, vol. 295, article
    113297, 2023.
-3. C. Miller et al., “The Building Data Genome Project 2, energy meter data
+6. S. Touzani, J. Granderson, and S. Fernandes, “Gradient boosting machine for
+   modeling the energy consumption of commercial buildings,” *Energy and
+   Buildings*, vol. 158, pp. 1533–1543, 2018.
+7. Y. Malhotra, B. Polly, J. MacDonald, and J. D. Clark, “Review of data-driven
+   models for quantifying load shed by non-residential buildings in the United
+   States,” *Renewable and Sustainable Energy Reviews*, vol. 206, article
+   114870, 2024.
+8. C. Miller et al., “The Building Data Genome Project 2, energy meter data
    from the ASHRAE Great Energy Predictor III competition,” *Scientific Data*,
    vol. 7, article 368, 2020.
-4. J. L. Mathieu et al., “Quantifying changes in building electricity use, with
-   application to demand response,” *IEEE Transactions on Smart Grid*, vol. 2,
-   no. 3, pp. 507–518, 2011.

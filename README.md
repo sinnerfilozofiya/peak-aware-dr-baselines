@@ -2,8 +2,8 @@
 
 # Peak-Aware Demand-Response Baselines
 
-**A leakage-audited master's machine learning course project on public
-building data**
+**An AIE683 master's machine learning course project on leakage-audited
+demand-response baselines using public building data**
 
 [![Open project presentation](https://img.shields.io/badge/Open-Project%20Presentation-6C4DF6?style=for-the-badge)](https://sinnerfilozofiya.github.io/peak-aware-dr-baselines/)
 

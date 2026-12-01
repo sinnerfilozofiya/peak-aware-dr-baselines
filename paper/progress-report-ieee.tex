@@ -16,7 +16,7 @@
 \hypersetup{
   pdftitle={Peak-Aware Demand-Response Baselines: Progress Report},
   pdfauthor={Sina Bagherzadeh Khiavi},
-  pdfsubject={Master's Machine Learning Course Project}
+  pdfsubject={AIE683 Master's Machine Learning Course Project}
 }
 
 \title{Peak-Aware Demand-Response Baselines:\\
@@ -25,7 +25,7 @@ A Leakage-Audited 2016 Development Study}
 \author{
 \IEEEauthorblockN{Sina Bagherzadeh Khiavi}
 \IEEEauthorblockA{
-Master's Machine Learning Course Project\\
+AIE683 --- Master's Machine Learning Course Project\\
 Student No.\ N26120261\\
 \href{https://github.com/sinnerfilozofiya/peak-aware-dr-baselines}
 {github.com/sinnerfilozofiya/peak-aware-dr-baselines}}
@@ -68,22 +68,40 @@ missing. A baseline estimates that counterfactual. If the estimate is too low
 on a peak afternoon, the resulting calculation understates the delivered
 reduction even when ordinary-day forecast error appears acceptable.
 
-Operational baselines commonly average loads from recent comparable days and
-optionally apply same-day or weather adjustments. Granderson \emph{et al.}
-reported systematic commercial-building peak-window underprediction and
-identified machine learning and quantile regression as promising extensions
-\cite{granderson2021}. A later study compared hourly mean and high-load-weighted
-gradient boosting, but its year-round objective does not directly answer the
-peak-window settlement question \cite{granderson2023}. Annual measurement and
-verification studies likewise show strong gradient-boosting accuracy without
-establishing peak-window bias performance \cite{touzani2018}.
-
 This master's course project asks:
 \emph{Can a model trained to care about high-load conditions reduce peak-day
 baseline underprediction without future-data leakage or unacceptable
 ordinary-day error?} The intended contribution is a public, reproducible
 comparison under one prediction-time information contract, not another annual
 forecasting leaderboard.
+
+\section{Related Work}
+
+Operational baselines commonly select or average recent comparable days and
+optionally apply same-day or weather adjustments. Coughlin \emph{et al.}
+analyzed statistical baseline models for non-residential buildings, while
+Mathieu \emph{et al.} developed methods for quantifying changes in building
+electricity use for demand response \cite{coughlin2009,mathieu2011}. Baseline
+bias is not merely a forecasting detail: Wijaya \emph{et al.} found that bias
+can matter more than aggregate accuracy for the economic outcomes of a
+residential demand-response program \cite{wijaya2014}. This motivates reporting
+signed NMBE together with absolute error.
+
+For commercial buildings, Granderson \emph{et al.} documented systematic
+peak-window underprediction and identified machine learning and quantile
+regression as promising extensions \cite{granderson2021}. Their later
+demand-flexibility study compared hourly-mean and high-load-weighted gradient
+boosting \cite{granderson2023}. Gradient boosting has also produced strong
+annual measurement-and-verification accuracy \cite{touzani2018}. However,
+year-round accuracy does not establish whether a model corrects peak-window
+bias without degrading ordinary periods.
+
+The recent review by Malhotra \emph{et al.} shows that data-driven load-shed
+quantification spans day matching, regression, and modern machine-learning
+methods, with information availability and evaluation design remaining central
+concerns \cite{malhotra2024}. The gap addressed here is therefore a
+building-level, peak-window comparison on public data under one strict
+prediction-time contract, with both bias and absolute error retained.
 
 \section{Data and Information Contract}
 
@@ -334,7 +352,31 @@ therefore methodological rather than a model victory: a credible peak-aware
 baseline must improve high-load bias without purchasing that improvement
 through ordinary-day overprediction or higher MAE.
 
+\section*{AI-Use Statement}
+
+Cursor's AI coding assistant was used to help scaffold implementation and
+tests, identify candidate literature, and draft and edit report prose. The
+author selected the research question, protocol, models, and reported
+interpretation; checked numerical claims against source code, MLflow artifacts,
+and immutable run records; and verified citation metadata. The author accepts
+responsibility for the correctness of the submitted work.
+
 \begin{thebibliography}{00}
+
+\bibitem{coughlin2009}
+K. Coughlin, M. A. Piette, C. Goldman, and S. Kiliccote, ``Statistical
+analysis of baseline load models for non-residential buildings,'' \emph{Energy
+and Buildings}, vol. 41, no. 4, pp. 374--381, 2009.
+
+\bibitem{mathieu2011}
+J. L. Mathieu, P. N. Price, S. Kiliccote, and M. A. Piette, ``Quantifying
+changes in building electricity use, with application to demand response,''
+\emph{IEEE Trans. Smart Grid}, vol. 2, no. 3, pp. 507--518, 2011.
+
+\bibitem{wijaya2014}
+T. K. Wijaya, M. Vasirani, and K. Aberer, ``When bias matters: An economic
+assessment of demand response baselines for residential customers,'' \emph{IEEE
+Trans. Smart Grid}, vol. 5, no. 4, pp. 1755--1763, 2014.
 
 \bibitem{granderson2021}
 J. Granderson, M. Sharma, E. Crowe, D. Jump, S. Fernandes, S. Touzani, and
@@ -352,26 +394,16 @@ S. Touzani, J. Granderson, and S. Fernandes, ``Gradient boosting machine for
 modeling the energy consumption of commercial buildings,'' \emph{Energy and
 Buildings}, vol. 158, pp. 1533--1543, 2018.
 
-\bibitem{miller2020}
-C. Miller \emph{et al.}, ``The Building Data Genome Project 2, energy meter
-data from the ASHRAE Great Energy Predictor III competition,'' \emph{Scientific
-Data}, vol. 7, Art. no. 368, 2020.
-
-\bibitem{mathieu2011}
-J. L. Mathieu, P. N. Price, S. Kiliccote, and M. A. Piette, ``Quantifying
-changes in building electricity use, with application to demand response,''
-\emph{IEEE Trans. Smart Grid}, vol. 2, no. 3, pp. 507--518, 2011.
-
-\bibitem{coughlin2009}
-K. Coughlin, M. A. Piette, C. Goldman, and S. Kiliccote, ``Statistical
-analysis of baseline load models for non-residential buildings,'' \emph{Energy
-and Buildings}, vol. 41, no. 4, pp. 374--381, 2009.
-
 \bibitem{malhotra2024}
 Y. Malhotra, B. Polly, J. MacDonald, and J. D. Clark, ``Review of data-driven
 models for quantifying load shed by non-residential buildings in the United
 States,'' \emph{Renewable and Sustainable Energy Reviews}, vol. 206,
 Art. no. 114870, 2024.
+
+\bibitem{miller2020}
+C. Miller \emph{et al.}, ``The Building Data Genome Project 2, energy meter
+data from the ASHRAE Great Energy Predictor III competition,'' \emph{Scientific
+Data}, vol. 7, Art. no. 368, 2020.
 
 \end{thebibliography}
 
